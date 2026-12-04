@@ -1,5 +1,5 @@
-import { LEVEL_MILESTONE, matchesTheme, PACKS, PROGRESSION, TIMED_REWARD } from './packs.js?v=10';
-import { playerDimensions } from './profile.js?v=10';
+import { LEVEL_MILESTONE, matchesTheme, PACKS, PROGRESSION, TIMED_REWARD } from './packs.js?v=11';
+import { playerDimensions } from './profile.js?v=11';
 
 export const TIERS = ['N', 'R', 'SR', 'SSR', 'UR'];
 export const XP = { N: 1, R: 2, SR: 4, SSR: 10, UR: 25 };

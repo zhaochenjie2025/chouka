@@ -103,6 +103,10 @@ body:has(#game-dialog[open]){overflow:hidden}
 .detail-stats div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
 .detail-stats dt{color:var(--muted)}
 .detail-stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.card-deceased{position:absolute;z-index:1;bottom:44px;left:8px;color:#eef4f7;background:#16202ae8;border:1px solid #58616a;border-radius:3px;padding:2px 5px;font:700 .67rem/1.35 var(--sans);letter-spacing:0}
+.pitch-card .card-deceased,.batch-tile .card-deceased{bottom:20px;left:4px;padding:1px 2px;font-size:.53rem}
+.detail-copy .deceased-note{color:#d8e2e8}
+.portrait-credit a{text-decoration:underline;text-underline-offset:3px}
 .result{position:relative;overflow:hidden;isolation:isolate;display:grid;justify-items:center;text-align:center;min-height:530px;padding:28px 18px;align-content:center;gap:10px}
 .result h2{min-height:1.1em}
 .result .card-art,.result .reveal-back{width:min(205px,53vw);aspect-ratio:3/4;margin:6px 0}

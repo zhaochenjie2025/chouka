@@ -1,6 +1,6 @@
-import { DEFAULT_FORMATION, FORMATIONS, GAME, grantLevelMilestones, settleExperience, TIERS, validLineup } from './rules.js?v=10';
-import { PACKS } from './packs.js?v=10';
-import { DEFAULT_REVEAL_STYLE, REVEAL_STYLES } from './clues.js?v=10';
+import { DEFAULT_FORMATION, FORMATIONS, GAME, grantLevelMilestones, settleExperience, TIERS, validLineup } from './rules.js?v=11';
+import { PACKS } from './packs.js?v=11';
+import { DEFAULT_REVEAL_STYLE, REVEAL_STYLES } from './clues.js?v=11';
 
 export const SAVE_KEY = 'touchline-cards.save';
 const VERSION = 7;

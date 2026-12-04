@@ -1,5 +1,5 @@
-import { POSITION_GROUPS } from './themes.js?v=10';
-import { ageAt, ATTRIBUTE_FIELDS } from './profile.js?v=10';
+import { POSITION_GROUPS } from './themes.js?v=11';
+import { ageAt, ATTRIBUTE_FIELDS } from './profile.js?v=11';
 
 const positionGroups=new Map(Object.values(POSITION_GROUPS).flatMap(({positions},index)=>positions.map(position=>[position,index])));
 export const searchTerm = value => value.trim().normalize('NFKC').toLowerCase();

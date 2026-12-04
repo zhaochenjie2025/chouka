@@ -33,6 +33,7 @@ export function rarityForRating(rating) {
 }
 
 export function clubLabel(player) {
+  if (player.deceased) return '无俱乐部（已离世）';
   if (player.careerStatus==='retired') return '无俱乐部（已退役）';
   if (player.clubStatus==='free-agent') return '自由球员';
   return player.club || '未知';
@@ -46,6 +47,11 @@ export function validBirthDate(date) {
 
 export function ageAt(card,today=new Date()) {
   if (!validBirthDate(card.birthDate)) return null;
+  if (card.deceased) {
+    if (!validBirthDate(card.deathDate)) return null;
+    const [year,month,day]=card.deathDate.split('-').map(Number);
+    today=new Date(year,month-1,day);
+  }
   const [year,month,day]=card.birthDate.split('-').map(Number);
   const passed=today.getMonth()+1>month || (today.getMonth()+1===month && today.getDate()>=day);
   const age=today.getFullYear()-year-Number(!passed);

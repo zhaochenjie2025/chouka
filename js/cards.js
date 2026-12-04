@@ -1,7 +1,7 @@
-import { icons } from './art.js?v=10';
-import { GAME, POSITIONS, TIERS } from './rules.js?v=10';
-import { PACKS } from './packs.js?v=10';
-import { FIELD_ATTRIBUTES, KEEPER_ATTRIBUTES, playerDimensions, rarityForRating, validBirthDate } from './profile.js?v=10';
+import { icons } from './art.js?v=11';
+import { GAME, POSITIONS, TIERS } from './rules.js?v=11';
+import { PACKS } from './packs.js?v=11';
+import { FIELD_ATTRIBUTES, KEEPER_ATTRIBUTES, playerDimensions, rarityForRating, validBirthDate } from './profile.js?v=11';
 
 const entities = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, character => entities[character]);
@@ -34,22 +34,27 @@ export function readPlayers(list) {
         (player.league!=null && (typeof player.league!=='string' || !player.league.trim())) ||
         (player.rating!=null && (!Number.isFinite(player.rating) || player.rating<0 || player.rating>100)) ||
         !portraitPath.test(player.portrait ?? '') ||
-        !Array.isArray(player.scores) || player.scores.length !== FIELD_ATTRIBUTES.length || !player.scores.every(validScore)) {
+        !Array.isArray(player.scores) || player.scores.length !== FIELD_ATTRIBUTES.length ||
+        !player.scores.every(score=>score===null || validScore(score)) ||
+        (player.deathDate!=null && !validBirthDate(player.deathDate)) ||
+        (player.enabled && (player.rating===null || (player.rating===undefined && player.scores.includes(null))))) {
       throw new Error('卡牌 '+player.id+' 的资料、位置、评分或画像路径有误。');
     }
-    const hasCurrentClub=player.careerStatus==='active' && player.clubStatus==='confirmed' &&
+    const deceased=player.deceased===true;
+    const hasCurrentClub=!deceased && player.careerStatus==='active' && player.clubStatus==='confirmed' &&
       typeof player.club==='string' && player.club.trim();
     const card = {
       ...player, number:row, otherPositions:positions, playerId:player.playerId ?? player.id,
-      countryCode:player.countryCode??null,birthDate:player.birthDate??null,preferredFoot:player.preferredFoot??null,league:hasCurrentClub?player.league??null:null,careerStatus:player.careerStatus??null,
+      countryCode:player.countryCode??null,birthDate:player.birthDate??null,preferredFoot:player.preferredFoot??null,
+      league:hasCurrentClub?player.league??null:null,careerStatus:deceased?'retired':player.careerStatus??null,deceased,
       club:hasCurrentClub?player.club.trim():null,
       clubBadge:hasCurrentClub && clubBadgePath.test(player.clubBadge??'')?player.clubBadge:null,
       portraitPosition:/^\d{1,3}% \d{1,3}%$/.test(player.portraitPosition ?? '') ? player.portraitPosition : '50% 30%',
-      rating:player.rating ?? Math.round(player.scores.reduce((total,score)=>total+score,0)/FIELD_ATTRIBUTES.length),
-      heightCm:positive(player.heightCm), weightKg:positive(player.weightKg),
+      rating:player.rating===undefined && !player.scores.includes(null)?Math.round(player.scores.reduce((total,score)=>total+score,0)/FIELD_ATTRIBUTES.length):player.rating??null,
+      heightCm:positive(player.heightCm),
       weakFootFrequency:footGrade(player.weakFootFrequency), weakFootAccuracy:footGrade(player.weakFootAccuracy)
     };
-    card.rarity=rarityForRating(card.rating);
+    card.rarity=card.rating===null?null:rarityForRating(card.rating);
     if (card.mainPosition==='GK') {
       card.goalkeeperScores=Object.fromEntries(KEEPER_ATTRIBUTES.map(([key])=>{
         const score=player.goalkeeperScores?.[key];
@@ -80,8 +85,9 @@ export function cardArt(player, locked = false, { eager = false } = {}) {
   const identity = player.fictional ? '<small class="fiction-label">虚构球员</small>' : '<small>'+escapeHTML(player.countryCode??'未知')+'</small>';
   return `<span class="card-art${player.fictional?' illustrated':''}" data-rarity="${player.rarity}" style="--photo-pos:${player.portraitPosition}">
     <img src="${escapeHTML(player.portrait)}" alt="${player.portraitDefault?'通用球员卡面':name+'的球员画像'}" loading="${eager?'eager':'lazy'}">
-    <span class="art-top"><span class="tier">${player.rarity}</span>${identity}</span>
-    <span class="art-bottom"><span>${player.mainPosition}</span><strong>${player.rating}</strong></span>
+    <span class="art-top"><span class="tier">${player.rarity??'未分档'}</span>${identity}</span>
+    ${player.deceased?'<span class="card-deceased">已离世</span>':''}
+    <span class="art-bottom"><span>${player.mainPosition}</span><strong>${player.rating??'—'}</strong></span>
   </span>`;
 }
 

@@ -2,6 +2,8 @@
 
 真实球员采用下列照片，版面使用裁切和调色。原裁切照片沿用各来源标注的许可。带「虚构球员」标记的画像为本站绘制的插图。
 
+新增的 `players/commons/` 缩略图以文件名对应的 Wikidata ID 命名。逐图作者、原文件页和许可见 [球员数据](../players.json) 的 `portraitSource`，球员详情同步展示署名。项目使用 Commons 的缩小版本并按卡框裁切显示，各图沿用其单独许可证。
+
 - 里奥·梅西 · Hossein Zohrevand · [原图](https://commons.wikimedia.org/wiki/File:Lionel_Messi_WC2022.jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)
 - 基利安·姆巴佩 · Антон Зайцев · [原图](https://commons.wikimedia.org/wiki/File:Kylian_Mbapp%C3%A9_2018.jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
 - 祖德·贝林厄姆 · Hossein Zohrevand · [原图](https://commons.wikimedia.org/wiki/File:2022_FIFA_World_Cup_-_Bellingham_(cropped).jpg) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0)

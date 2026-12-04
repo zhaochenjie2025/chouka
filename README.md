@@ -39,7 +39,6 @@ npx --yes http-server . -a 127.0.0.1 -p 8080 -c-1
   "portraitPosition": "50% 30%",
   "birthDate": "2006-06-18",
   "heightCm": 179,
-  "weightKg": 72,
   "preferredFoot": "left",
   "weakFootFrequency": 3,
   "weakFootAccuracy": 4,
@@ -73,7 +72,6 @@ npx --yes http-server . -a 127.0.0.1 -p 8080 -c-1
   },
   "portrait": "assets/players/amara.svg",
   "heightCm": 188,
-  "weightKg": 80,
   "preferredFoot": "both",
   "weakFootFrequency": null,
   "weakFootAccuracy": null,
@@ -84,8 +82,9 @@ npx --yes http-server . -a 127.0.0.1 -p 8080 -c-1
 - **新增球员**　使用唯一的卡牌 `id`，建议用小写字母、数字和连字符。同一球员的不同版本应使用不同卡牌 `id`，共用 `playerId`，这样阵容只允许其中一张同时上阵。首次创建后保留这两个 ID。主位置、兼容位置代码见 `js/rules.js` 中的 `POSITIONS`。没有兼容位置时可省略 `otherPositions` 或写空数组。
 - **更换画像**　把图片放进 `assets/players/`，更新 `portrait`，例如 `assets/players/chen-hai.webp`。可用 JPG、PNG、WebP、AVIF 或 SVG。用 `portraitPosition` 微调照片裁切，格式为水平百分比和垂直百分比。
 - **修改评分**　场上球员的 `scores` 依次为速度、射门、传球、盘带、防守、身体。主位置为门将的卡使用 `goalkeeperScores` 的扑救、反应、手控、站位、出击、开球，开球衡量用脚发球的距离和落点控制。各项通过 0–100 的整数评定，缺项填 `null`。阵容战力相加各位置适用的已知分数，图鉴排序时缺项排在末尾。门将记录仍保留 `scores` 供旧数据兼容。总评 `rating` 独立决定稀有度和总评排序。更新资料时保留原 `id`。
-- **录入身体资料**　`heightCm` 和 `weightKg` 使用厘米和公斤，缺项填 `null`。惯用脚 `preferredFoot` 填 `left`、`right`、`both` 或 `null`。可在 `profileSources` 按字段记录来源。
+- **录入身体资料**　`heightCm` 使用厘米，缺项填 `null`。惯用脚 `preferredFoot` 填 `left`、`right`、`both` 或 `null`。可在 `profileSources` 按字段记录来源。
 - **用脚评级**　`weakFootFrequency` 衡量球员主动使用非惯用脚的倾向，从 1（极少）、2（较少）、3（有时）、4（经常）到 5（非常经常）。`weakFootAccuracy` 衡量非惯用脚传球、射门等动作的稳定程度，从 1（很不稳定）、2（偏低）、3（一般）、4（稳定）到 5（非常稳定）。两项分别评定，缺乏依据时填 `null`。确认双脚均衡且未区分主副脚时填 `both`，两项在详情显示「不适用」。
+- **离世资料**　有明确来源时填 `deceased: true` 和 `deathSource`，只有日期精确到日并有可追溯来源时才填 `deathDate`。离世球员的当前俱乐部和联赛留空。
 - **停发旧卡**　把 `enabled` 改成 `false`，保留整条记录和画像。旧卡退出抽取池，收藏者依然可以查看、上阵和统计战力。每档稀有度始终要有至少一张启用的卡。
 - **检查修改**　保存文件后刷新本地 HTTP 页面。新增卡会出现在图鉴中，已收藏卡的详情会读取当前数据。出现数据错误时，页面会显示对应卡牌 ID 或记录序号。
 
@@ -97,6 +96,16 @@ npx --yes http-server . -a 127.0.0.1 -p 8080 -c-1
 - 联赛主题只匹配已确认现役且有当前俱乐部和联赛的球员。核验后填写 `club`、`league`、`clubStatus: "confirmed"`、`clubSource` 和 `clubVerifiedAt`。退役球员和自由球员的当前俱乐部及联赛留空，历史球队可记录在 `formerClubs`。
 - 总评统一决定稀有度。超过 95 为 UR，90–95 为 SSR，80 至低于 90 为 SR，65 至低于 80 为 R，低于 65 为 N。卡面和抽卡使用同一分档函数。
 - [球员数据与核验](PLAYER-DATA.md)记录了真人球员分档、批次、可分发数据来源和后续资料缺口。
+
+## 批量导入
+
+将已核验记录整理成 JSON 数组。新增记录使用与 `players.json` 相同的字段和稳定 ID，同时填写 `sourceIds`、`sourceVersion` 和核验日期。旧卡更新可只提交变更的字段，但须包括 `id`、`playerId`、`fictional: false`、`latin`、`birthDate` 和 `sourceIds`，并设置 `priorCard: true`。无依据的总评填写 `rating: null`，同时设置 `enabled: false` 等待补评。来源只有综合逆足等级时可将原值和量表记录在 `weakFootOverall` 及 `profileSources`，两项独立评分保持空值。
+
+```bash
+node scripts/import-players.mjs normalized-batch.json
+```
+
+脚本按来源 ID 和规范化姓名加生日匹配，保留现有卡牌 ID 和球员 ID。出现身份冲突会停止写入。重复导入同一批不会再次新增。为图片提供原文件页、作者、许可和许可链接，各字段可以记录在 `portraitSource`。
 
 ## 定时领取与升级领奖
 
@@ -111,7 +120,7 @@ npx --yes http-server . -a 127.0.0.1 -p 8080 -c-1
 
 - `index.html` 是站点入口，`css/` 管理页面布局、夜场主题和揭卡动效。
 - `js/rules.js` 管理概率、奖励、经验、战力和阵型。十连逐张结算，升级后从下一张开始使用新概率。
-- 开包页可切换经典版和线索揭晓版。线索版是默认项，SSR 和 UR 依次展示国籍、俱乐部及完整卡面。卡牌资料可填写该卡对应时期的 `club`，并用可选的 `clubBadge` 指向 `assets/clubs/` 下的图像。
+- 开包页可切换经典版和线索揭晓版。线索版是默认项，SSR 和 UR 依次展示国籍、当前俱乐部及完整卡面。已确认离世的球员在俱乐部阶段显示「已离世 · 无俱乐部」。
 - `js/save.js` 统一保存库存、奖励时间、经验、等级、星标收藏、各阵型的独立阵容、待领升级奖励、里程碑和最近的开包、定时领取记录。版本 7 首次载入旧存档时会按 15 XP 结算旧经验并保留奖励记录。
 - 图鉴按卡牌 ID 保存星标。搜索支持姓名、`latin`、可选的 `aliases`、国籍和俱乐部，并可与星标、稀有度和排序叠加。
 - `assets/` 存放本地图片和字体。照片来源与许可见 [图片署名](assets/CREDITS.md)。

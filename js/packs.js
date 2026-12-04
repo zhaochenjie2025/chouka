@@ -1,5 +1,5 @@
-import { THEMES } from './themes.js?v=10';
-import { ageAt } from './profile.js?v=10';
+import { THEMES } from './themes.js?v=11';
+import { ageAt } from './profile.js?v=11';
 
 export const PROGRESSION = {xpPerLevel:15, urCapLevel:51};
 
@@ -13,6 +13,7 @@ export const PACKS = {
 
 export function matchesTheme(card, filter, today) {
   if (!filter) return true;
+  if (card.deceased && (filter.careerStatus==='active' || filter.league)) return false;
   if (filter.league && (card.careerStatus!=='active' || card.clubStatus!=='confirmed' || !card.club)) return false;
   const {positions,minAge,maxAge,...profile}=filter;
   const age=minAge!==undefined || maxAge!==undefined?ageAt(card,today):null;
