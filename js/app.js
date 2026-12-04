@@ -1,14 +1,14 @@
-import { icons, radar } from './art.js?v=8';
-import { cardArt, escapeHTML, packSealLayers, packWrapper, pad, readPlayers } from './cards.js?v=8';
-import { claimLevelRewards, claimReward, FORMATIONS, GAME, openPacks, packPools, pendingMilestones, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=8';
-import { LEVEL_MILESTONE, PACKS, PACKS_PER_BATCH, PROGRESSION, TIMED_REWARD } from './packs.js?v=8';
-import { SAVE_KEY, readSave, transact } from './save.js?v=8';
-import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js?v=8';
-import { createReveal } from './reveal.js?v=8';
-import { REVEAL_STYLES } from './clues.js?v=8';
-import { matchesSearch, searchTerm, sortCollection, sortOptions } from './album.js?v=8';
-import { ageAt } from './profile.js?v=8';
-import { renderTimedReward } from './timed-rewards.js?v=8';
+import { icons, radar } from './art.js?v=9';
+import { cardArt, escapeHTML, packSealLayers, packWrapper, pad, readPlayers } from './cards.js?v=9';
+import { claimLevelRewards, claimReward, FORMATIONS, GAME, openPacks, packPools, pendingMilestones, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=9';
+import { LEVEL_MILESTONE, PACKS, PACKS_PER_BATCH, PROGRESSION, TIMED_REWARD } from './packs.js?v=9';
+import { SAVE_KEY, readSave, transact } from './save.js?v=9';
+import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js?v=9';
+import { createReveal } from './reveal.js?v=9';
+import { REVEAL_STYLES } from './clues.js?v=9';
+import { matchesSearch, searchTerm, sortCollection, sortOptions } from './album.js?v=9';
+import { ageAt, clubLabel } from './profile.js?v=9';
+import { renderTimedReward } from './timed-rewards.js?v=9';
 
 const get = id => document.getElementById(id);
 const actions = action => [...document.querySelectorAll('[data-action="'+action+'"]')];
@@ -271,6 +271,8 @@ function renderDetails(card,{onPitch=false}={}) {
   bodySlot.innerHTML = `<div class="detail">${cardArt(card,false,{eager:true})}<div class="detail-copy">
     <p class="section-tag">${card.rarity} / NO. ${pad(card.number)}</p><div class="detail-title"><h2 id="dialog-title">${escapeHTML(card.name)}</h2>${count && !reveal.preview?favoriteButton(card):''}</div>
     ${card.latin?'<p class="roman">'+escapeHTML(card.latin)+'</p>':''}
+    <p class="metadata">${escapeHTML(clubLabel(card))}${card.league?' · '+escapeHTML(card.league):''}</p>
+    ${card.ratingBasis==='provisional'?'<p class="metadata">暂定游戏评分</p>':''}
     <p class="metadata">${escapeHTML(card.country)} · ${POSITIONS[card.mainPosition]} · ${age===null?'年龄未知':age+' 岁'}${card.fictional?' · 虚构球员':''}${reveal.preview?'':' · 持有 '+count+' 张'}${card.enabled?'':' · 已停发'}</p>
     ${other.length?'<p class="metadata">其他位置 '+other.join('、')+'</p>':''}
     ${onPitch?'<p class="power-detail">战力贡献 <strong>'+power(card)+'</strong></p>':''}
@@ -306,7 +308,7 @@ function showLastRound() {
   if (!state.lastRound) return;
   const cards = state.lastRound.cards.map(entry=>{
     const player = players.get(entry.id);
-    return {...entry,player:player?{...player,rarity:entry.rarity}:null};
+    return {...entry,player:player??null};
   });
   reveal.start({...state.lastRound,cards},null,true);
 }

@@ -7,7 +7,7 @@ export const POSITION_GROUPS = {
 export const ROOKIE_MAX_AGE = 21;
 const theme = (name,label,filter,description,skin='green',weight=5)=>({name,label,filter,description,skin,weight,enabled:true});
 const country = (name,label,countryCode)=>theme(name+'球员包',label,{countryCode},'国籍为'+name);
-const league = (name,label)=>theme(name+'球员包',label,{league:name},'卡牌档案联赛为'+name,'violet');
+const league = (name,label)=>theme(name+'球员包',label,{careerStatus:'active',league:name},'已确认现役，当前联赛为'+name,'violet');
 const position = key=>{
   const {name,positions}=POSITION_GROUPS[key];
   return theme(name+'包',key.toUpperCase(),{positions},'主位置或副位置为'+name);

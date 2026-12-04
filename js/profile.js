@@ -8,6 +8,19 @@ export const KEEPER_ATTRIBUTES = [
 export const ATTRIBUTE_FIELDS = [...FIELD_ATTRIBUTES,...KEEPER_ATTRIBUTES];
 export const datePattern = /^\d{4}-\d{2}-\d{2}$/;
 
+export function rarityForRating(rating) {
+  if (rating>95) return 'UR';
+  if (rating>=90) return 'SSR';
+  if (rating>=80) return 'SR';
+  return rating>=65?'R':'N';
+}
+
+export function clubLabel(player) {
+  if (player.careerStatus==='retired') return '无俱乐部（已退役）';
+  if (player.clubStatus==='free-agent') return '自由球员';
+  return player.club || '未知';
+}
+
 export function validBirthDate(date) {
   if (typeof date!=='string' || !datePattern.test(date)) return false;
   const parsed = new Date(date+'T00:00:00Z');

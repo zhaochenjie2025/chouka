@@ -1,6 +1,6 @@
 # chouka
 
-看台藏卡是一款中文足球球星卡收藏游戏。首版有 45 张卡，其中 15 张为真实球员。领包、抽卡、升级、图鉴和最佳十一人都在浏览器中运行。
+看台藏卡是一款中文足球球星卡收藏游戏。领包、抽卡、升级、图鉴和最佳十一人都在浏览器中运行。
 
 ## 本地预览
 
@@ -39,7 +39,7 @@ npx --yes http-server . -a 127.0.0.1 -p 8080 -c-1
   "portraitPosition": "50% 30%",
   "birthDate": "2006-06-18",
   "preferredFoot": "left",
-  "league": "中超",
+  "league": null,
   "careerStatus": "active",
   "enabled": true
 }
@@ -53,10 +53,12 @@ npx --yes http-server . -a 127.0.0.1 -p 8080 -c-1
 
 ## 配置卡包
 
-- `birthDate` 按 `YYYY-MM-DD` 填写，系统按生日和当天日期计算周岁。虚构球员的生日属于档案设定。惯用脚 `preferredFoot` 填 `left`、`right` 或 `both`。双脚球员和未知惯用脚均不会匹配指定左脚或右脚的主题。`league` 使用卡牌档案中的联赛。生涯状态 `careerStatus` 填 `active` 或 `retired`。国家主题按三字母 `countryCode` 匹配。缺资料的字段可填 `null` 表示未知。
+- `birthDate` 按 `YYYY-MM-DD` 填写，系统按生日和当天日期计算周岁。虚构球员的生日属于档案设定。惯用脚 `preferredFoot` 填 `left`、`right` 或 `both`。双脚球员和未知惯用脚均不会匹配指定左脚或右脚的主题。生涯状态 `careerStatus` 填 `active`、`retired` 或 `null`。国家主题按三字母 `countryCode` 匹配。缺资料的字段可填 `null` 表示未知。
 - 在 `js/themes.js` 的 `THEMES` 中配置主题包。保留包种 ID，在记录中维护显示名称、`filter` 和 `enabled`。例如 `filter: { league: '西甲', preferredFoot: 'left' }` 要求两个条件同时满足。`positions` 可以匹配主位置或任一副位置。`minAge`、`maxAge` 的边界包含在筛选范围内。三个年龄主题均要求现役。
 - 可发放的主题包须开启 `enabled`，并有至少一张符合条件且参与抽取的 N 或 R 卡。设为 `false` 可暂停发放，已领取的库存仍保留。玩家有库存时，主题池还有候选就可以打开。缺失稀有度的概率归入该池最低可抽档，完全没有候选时禁用开包。
-- 本轮 22 个主题都符合发放条件。意甲包目前仅有 R 卡拉斐尔·瓦拉内符合档案条件，出卡概率为 R 100%。后续可补录更多意甲档案来增加该包的出卡种类。门将专用单项目前没有录入数据。
+- 联赛主题只匹配已确认现役且有当前俱乐部和联赛的球员。核验后填写 `club`、`league`、`clubStatus: "confirmed"`、`clubSource` 和 `clubVerifiedAt`。退役球员和自由球员的当前俱乐部及联赛留空，历史球队可记录在 `formerClubs`。
+- 总评统一决定稀有度。超过 95 为 UR，90–95 为 SSR，80 至低于 90 为 SR，65 至低于 80 为 R，低于 65 为 N。卡面和抽卡使用同一分档函数。
+- [球员数据与核验](PLAYER-DATA.md)记录了真人球员分档、批次、可分发数据来源和后续资料缺口。
 
 ## 定时领取与升级领奖
 

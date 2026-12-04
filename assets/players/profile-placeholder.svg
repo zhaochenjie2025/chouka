@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 480" role="img" aria-label="通用球员卡面">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#162c36"/><stop offset="1" stop-color="#091319"/></linearGradient><radialGradient id="light"><stop stop-color="#bacf6b" stop-opacity=".26"/><stop offset="1" stop-color="#87a991" stop-opacity="0"/></radialGradient></defs>
+<path fill="url(#bg)" d="M0 0h360v480H0z"/><path fill="url(#light)" d="M0 0h360v380H0z"/>
+<g stroke="#9db6a3" stroke-opacity=".24" fill="none"><circle cx="180" cy="210" r="126"/><circle cx="180" cy="210" r="147" stroke-dasharray="3 7"/><path d="M20 210h320M180 44v332M52 96l256 228M308 96 52 324"/></g>
+<g fill="#10212b" stroke="#78957f" stroke-width="2" stroke-linejoin="round"><path d="M142 227c1 22 1 33-19 39l-37 12c-21 9-37 30-45 61l-10 73h298l-10-73c-8-31-24-52-45-61l-37-12c-20-6-20-17-19-39z"/><path d="M128 174c0-42 19-65 52-65s52 23 52 65l-5 41c-4 23-24 44-47 44s-43-21-47-44z"/></g>
+<path d="M118 275q17 38 62 38t62-38m-144 35-14 102m178-102 14 102" fill="none" stroke="#708c78" stroke-width="2" stroke-opacity=".6"/>
+</svg>

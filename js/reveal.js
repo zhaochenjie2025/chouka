@@ -1,6 +1,6 @@
-import { PACKS } from './packs.js?v=8';
-import { cardArt, escapeHTML, packSealLayers } from './cards.js?v=8';
-import { clueFor, DEFAULT_REVEAL_STYLE, REVEAL_STYLES } from './clues.js?v=8';
+import { PACKS } from './packs.js?v=9';
+import { cardArt, escapeHTML, packSealLayers } from './cards.js?v=9';
+import { clueFor, DEFAULT_REVEAL_STYLE, REVEAL_STYLES } from './clues.js?v=9';
 
 const timing = {
   N:[220,445,670,985,380,560], R:[240,480,725,1120,410,640],
