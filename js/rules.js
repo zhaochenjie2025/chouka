@@ -1,4 +1,4 @@
-import { LEVEL_MILESTONE, matchesTheme, PACKS, TIMED_REWARD } from './packs.js?v=5';
+import { LEVEL_MILESTONE, matchesTheme, PACKS, TIMED_REWARD } from './packs.js?v=6';
 
 export const TIERS = ['N', 'R', 'SR', 'SSR', 'UR'];
 export const XP = { N: 1, R: 2, SR: 4, SSR: 10, UR: 25 };
@@ -18,23 +18,39 @@ export const POSITIONS = {
 const defense = [['lb','LB',12],['lcb','CB',38],['rcb','CB',62],['rb','RB',88]];
 const keeper = [['gk','GK',50,88]];
 const row = (spots, depth) => spots.map(spot => [...spot, depth]);
+const wings = [['lw','LW',18],['st','ST',50],['rw','RW',82]];
+const strikers = [['lst','ST',32],['rst','ST',68]];
+const backThree = [['lcb','CB',24],['cb','CB',50],['rcb','CB',76]];
+const backFive = [['lwb','LWB',10],['lcb','CB',30],['cb','CB',50],['rcb','CB',70],['rwb','RWB',90]];
+const holdingPair = [['ldm','DM',36],['rdm','DM',64]];
+const centerPair = [['lcm','CM',36],['rcm','CM',64]];
+const narrowAttack = [['lam','AM',33],['ram','AM',67]];
+const broadMidfield = [['lm','LM',12],['lcm','CM',37],['rcm','CM',63],['rm','RM',88]];
 const patterns = {
   '4-3-3': [
-    ...row([['lw','LW',18],['st','ST',50],['rw','RW',82]], 15),
+    ...row(wings, 15),
     ['lcm','CM',25,39], ['dm','DM',50,52], ['ram','AM',75,39],
     ...row(defense, 68), ...keeper
   ],
   '4-4-2': [
-    ...row([['lst','ST',32],['rst','ST',68]], 15),
-    ...row([['lm','LM',12],['lcm','CM',37],['rcm','CM',63],['rm','RM',88]], 41),
+    ...row(strikers, 15),
+    ...row(broadMidfield, 41),
     ...row(defense, 68), ...keeper
   ],
   '3-5-2': [
-    ...row([['lst','ST',32],['rst','ST',68]], 14),
+    ...row(strikers, 14),
     ['lwb','LWB',11,43], ['lcm','CM',31,39], ['dm','DM',50,52],
     ['ram','AM',69,39], ['rwb','RWB',89,43],
-    ...row([['lcb','CB',24],['cb','CB',50],['rcb','CB',76]], 70), ...keeper
-  ]
+    ...row(backThree, 70), ...keeper
+  ],
+  '4-2-3-1': [['st','ST',50,12],...row([['lm','LM',16],['am','AM',50],['rm','RM',84]],30),...row(holdingPair,49),...row(defense,68),...keeper],
+  '4-1-4-1': [['st','ST',50,12],...row(broadMidfield,31),['dm','DM',50,50],...row(defense,68),...keeper],
+  '4-3-1-2': [...row(strikers,12),['am','AM',50,31],...row([['lcm','CM',24],['dm','DM',50],['rcm','CM',76]],49),...row(defense,68),...keeper],
+  '4-2-2-2': [...row(strikers,12),...row(narrowAttack,31),...row(holdingPair,49),...row(defense,68),...keeper],
+  '3-4-3': [...row(wings,15),...row([['lwb','LWB',12],...centerPair,['rwb','RWB',88]],43),...row(backThree,68),...keeper],
+  '3-4-2-1': [['st','ST',50,12],...row(narrowAttack,30),...row([['lwb','LWB',12],...centerPair,['rwb','RWB',88]],49),...row(backThree,68),...keeper],
+  '5-3-2': [...row(strikers,15),...row([['lcm','CM',24],['dm','DM',50],['rcm','CM',76]],42),...row(backFive,68),...keeper],
+  '5-2-3': [...row(wings,15),...row(centerPair,42),...row(backFive,68),...keeper]
 };
 export const FORMATIONS = Object.fromEntries(Object.entries(patterns).map(([name, spots]) => [
   name, spots.map(([id,position,x,y]) => ({ id,position,x,y }))
@@ -55,19 +71,26 @@ export function packPools(cards,today=new Date()) {
 }
 
 export function probabilities(level, pack, pool) {
-  const boost = Math.min(GAME.maxRarityBoost, (level - 1) * GAME.rarityStep);
-  const ssrGain = BASE_RATES.SSR * boost;
-  const urGain = BASE_RATES.UR * boost;
-  const chances = {...BASE_RATES, N: BASE_RATES.N - ssrGain - urGain, SSR: BASE_RATES.SSR + ssrGain, UR: BASE_RATES.UR + urGain};
-  const minimum = PACKS[pack].minimum || 'N';
-  const allowed = TIERS.slice(TIERS.indexOf(minimum));
-  const lowest = pool ? allowed.find(tier=>pool[tier].length) : minimum;
-  const result = Object.fromEntries(TIERS.map(tier=>[tier,0]));
+  const {minimum='N',rates=BASE_RATES}=PACKS[pack];
+  const allowed=TIERS.slice(TIERS.indexOf(minimum));
+  const lowest=pool?allowed.find(tier=>pool[tier].length):minimum;
+  const result=Object.fromEntries(TIERS.map(tier=>[tier,0]));
   if (!lowest) return result;
-  for (const [index,tier] of TIERS.entries()) {
-    const promoted = index<TIERS.indexOf(minimum)?minimum:tier;
-    result[pool && !pool[promoted].length ? lowest : promoted] += chances[tier];
+  const configured=allowed.map(tier=>rates[tier]??0);
+  const total=configured.reduce((sum,rate)=>sum+rate,0);
+  if (configured.some(rate=>!Number.isFinite(rate) || rate<0) || Math.abs(total-100)>1e-8) {
+    throw new Error('卡包概率总和须为 100%：'+PACKS[pack].name);
   }
+  const boost=Math.min(GAME.maxRarityBoost,Math.max(0,level-1)*GAME.rarityStep);
+  const chances=Object.fromEntries(allowed.map((tier,index)=>[tier,configured[index]]));
+  for (const tier of ['SSR','UR']) {
+    if (!allowed.includes(tier) || tier===minimum) continue;
+    const extra=chances[tier]*boost;
+    chances[minimum]-=extra;
+    chances[tier]+=extra;
+  }
+  if (chances[minimum]<0) throw new Error('卡包最低档概率不足以支付等级加成：'+PACKS[pack].name);
+  for (const tier of allowed) result[pool && !pool[tier].length?lowest:tier]+=chances[tier];
   return result;
 }
 

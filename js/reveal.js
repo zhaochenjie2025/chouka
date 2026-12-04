@@ -1,5 +1,6 @@
-import { PACKS } from './packs.js?v=5';
-import { cardArt, escapeHTML, packSealLayers } from './cards.js?v=5';
+import { PACKS } from './packs.js?v=6';
+import { cardArt, escapeHTML, packSealLayers } from './cards.js?v=6';
+import { DEFAULT_REVEAL_STYLE, ENTRANCE_TIMING, entranceBackdrop, REVEAL_STYLES } from './entrance.js?v=6';
 
 const timing = {
   N:[220,445,670,985,380,560], R:[240,480,725,1120,410,640],
@@ -15,6 +16,7 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
   let timer;
 
   function heading() {
+    if (round.sample) return '特效预览 · '+REVEAL_STYLES[round.style];
     return round.cards.length>1 ? '第 '+(round.index+1)+' / '+round.cards.length+' 张' : PACKS[round.pack].name+' · 开包揭晓';
   }
 
@@ -34,7 +36,7 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
   }
 
   function playSimple(card) {
-    bodySlot.innerHTML = `<section class="show simple-scene" data-step="hold" data-rarity="${card.player.rarity}">
+    bodySlot.innerHTML = `<section class="show simple-scene" data-step="hold" data-rarity="${card.player.rarity}" data-reveal-style="${round.style}">
       <header class="scene-head"><p class="section-tag">${heading()}</p><h2 id="dialog-title">${nameOf(card)}</h2></header>
       <div class="final-card">${cardArt(card.player,false,{eager:true})}</div>
       <div class="scene-controls">${rarityChip(card.player.rarity)}<button class="secondary" type="button" data-action="skip">跳过演出</button></div>
@@ -51,7 +53,8 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
       return;
     }
     const player = card.player;
-    const [tear,slide,focus,flip,turn,hold] = timing[player.rarity];
+    const entrance=round.style==='entrance';
+    const [tear,slide,focus,flip,turn,hold] = (entrance?ENTRANCE_TIMING:timing)[player.rarity];
     const settle = flip+turn;
     const gesture = round.index===0 ? round.gesture : null;
     const times = {
@@ -63,10 +66,10 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
     const gestureStyles=gesture?`;--start-length:${gesture.length}%;--tear-lift:${gesture.lift}px`:'';
     const direction=gesture?.direction||1;
     const pack = packWrapper(icons,round.pack);
-    bodySlot.innerHTML = `<section class="show scene" data-rarity="${player.rarity}" data-step="tension" data-tear-side="${direction===1?'left':'right'}" style="${timeStyles};--direction:${direction}${gestureStyles}">
+    bodySlot.innerHTML = `<section class="show scene" data-rarity="${player.rarity}" data-step="tension" data-reveal-style="${round.style}" data-tear-side="${direction===1?'left':'right'}" style="${timeStyles};--direction:${direction}${gestureStyles}">
       <div class="scene-field" aria-hidden="true"></div><div class="scene-focus" aria-hidden="true"></div>
       <div class="scene-lights" aria-hidden="true"></div><div class="scene-impact" aria-hidden="true"></div>
-      ${player.rarity==='UR'?'<img class="walkout-portrait" src="'+escapeHTML(player.portrait)+'" alt="">':''}
+      ${entrance?entranceBackdrop(player,escapeHTML):player.rarity==='UR'?'<img class="walkout-portrait" src="'+escapeHTML(player.portrait)+'" alt="">':''}
       <header class="scene-head"><p class="section-tag" id="scene-round-title">${heading()}</p><h2 id="dialog-title"></h2></header>
       <div class="scene-stage" aria-hidden="true">
         <div class="tear-light"></div><div class="scene-pack pack-split pack-base">${pack}</div><div class="scene-pack scene-seals">${packSealLayers(pack)}</div>
@@ -99,7 +102,7 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
   function start(result,gesture=null,summary=false) {
     if (!result) return;
     clearTimeout(timer);
-    round = {...result,gesture,index:0,finished:false};
+    round = {...result,style:result.style??DEFAULT_REVEAL_STYLE,gesture,index:0,finished:false};
     if (summary) finish();
     else play();
   }
@@ -109,8 +112,8 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
     if (!round) return;
     round.finished = true;
     const pack = escapeHTML(PACKS[round.pack].name);
-    const xp = round.cards.reduce((sum,card)=>sum+card.xp,0);
-    const rewardPacks=round.levels+(round.milestones?.length||0);
+    const xp = round.cards.reduce((sum,card)=>sum+(card.xp??0),0);
+    const rewardPacks=(round.levels||0)+(round.milestones?.length||0);
     const levels = round.levels ? ' · 升 '+round.levels+' 级，产生 '+rewardPacks+' 个待领卡包' : '';
     if (round.cards.length>1) {
       const tiles = round.cards.map((card,index)=>{
@@ -130,11 +133,11 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
       const rarity=card.player?.rarity || card.rarity;
       const details=card.player?'<button class="primary" type="button" data-action="result-detail">查看球员详情</button>':'';
       const art=card.player?cardArt(card.player,false,{eager:true}):'<p>该卡已从档案移除。</p>';
-      const gain=(card.isNew?'新卡入册':'重复卡')+' · +'+xp+' XP'+levels;
+      const gain=round.sample?'特效预览':(card.isNew?'新卡入册':'重复卡')+' · +'+xp+' XP'+levels;
       bodySlot.innerHTML = `<section class="show finished-result" data-rarity="${rarity}">
-        <header class="scene-head"><p class="section-tag">${pack} · 开包结果</p><h2 id="dialog-title">${nameOf(card)}</h2></header>
+        <header class="scene-head"><p class="section-tag">${round.sample?REVEAL_STYLES[round.style]:pack+' · 开包结果'}</p><h2 id="dialog-title">${nameOf(card)}</h2></header>
         <div class="final-card">${art}</div><p class="result-gain">${rarityChip(rarity)} <span>${gain}</span></p>
-        <div class="scene-controls">${details}<button class="secondary" type="button" data-action="close">完成</button></div></section>`;
+        <div class="scene-controls">${details}<button class="secondary" type="button" data-action="${round.sample?'return-preview':'close'}">${round.sample?'返回预览':'完成'}</button></div></section>`;
       showDialog('result');
       announce.textContent=(card.player?.name || card.id)+'，'+rarity+'，'+gain;
     }
@@ -147,6 +150,7 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
     pick(index=0) { return round?.cards[index]; },
     get active() { return round!==null; },
     get animating() { return Boolean(round && !round.finished); },
+    get preview() { return round?.sample===true; },
     reset() { clearTimeout(timer); round=null; }
   };
 }

@@ -55,9 +55,13 @@ body .pack-trigger .interactive-pack .pack,body .pack-trigger:hover .interactive
 [data-tear-side=right] .pack-seal-attached{clip-path:inset(0 var(--tear-length) 0 0)}
 [data-tear-side=right] .pack-seal-lifted,[data-tear-side=right] .pack-seam{clip-path:inset(0 0 0 calc(100% - var(--tear-length)))}
 .pack-seal-attached .pack-cap,.pack-seal-lifted .pack-cap{display:block}
-.pack-seal-lifted .pack-cap{transform:translateY(calc(-1 * var(--tear-lift,8px)))}
-.pack-seam{z-index:2;inset:9% 0 auto;height:9%;background:linear-gradient(0deg,transparent 3%,var(--tier-rgb,var(--accent)) 28%,#192419 56%,transparent 90%);filter:drop-shadow(0 0 5px var(--tier-rgb,var(--accent)))}
-.pack-seal-target{position:absolute;z-index:4;inset:-7px -3px auto;height:25%;cursor:ew-resize}
+.pack-seal-lifted .pack-cap{--curl-direction:1;transform-origin:var(--tear-length) 15.6%;transform:translateY(calc(-.63 * var(--tear-lift,14px))) rotate(calc(var(--curl-direction) * 6deg)) scaleY(.91);filter:brightness(1.18)}
+[data-tear-side=right] .pack-seal-lifted .pack-cap{--curl-direction:-1;transform-origin:calc(100% - var(--tear-length)) 15.6%}
+.pack-seam{z-index:2;inset:9% 0 auto;height:12%;overflow:hidden}
+.pack-seam::before{content:"";position:absolute;inset:0;background:linear-gradient(176deg,#050708 0 32%,#99a8aa 42%,#26373b 52%,#070a0c 62%,#050608 80%);clip-path:polygon(0 22%,13% 30%,24% 14%,37% 46%,47% 12%,55% 44%,67% 13%,76% 29%,86% 8%,100% 23%,100% 64%,86% 51%,76% 75%,67% 59%,55% 91%,47% 62%,37% 93%,24% 58%,13% 75%,0 66%)}
+.interactive-pack{cursor:grab;transform:rotate(calc(-9deg + var(--twist,1) * var(--tear-pressure,0) * 3deg)) scaleX(calc(1 + var(--tear-pressure,0) * .025))}
+.interactive-pack[data-tear-side=right]{--twist:-1}
+.interactive-pack:active{cursor:grabbing}
 .stadium .pack[data-pack-skin=violet]{--pack-accent:#e9adff;--pack-ink:#543766}
 .stadium .pack[data-pack-skin=cyan]{--pack-accent:#98eeff;--pack-ink:#305565}
 .stadium .pack[data-pack-skin=green]{--pack-accent:#a2ffb5;--pack-ink:#326653}
@@ -90,8 +94,6 @@ body .pack-trigger .interactive-pack .pack,body .pack-trigger:hover .interactive
 .return-result:hover{text-decoration:underline}
 .reduce-motion,.reduce-motion *,.reduce-motion *::before,.reduce-motion *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important}
 .toast{position:fixed;z-index:12;bottom:18px;left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 30px);padding:12px 16px;border:1px solid #82984a;border-radius:4px;background:#1a2825;color:var(--ink);font-size:.87rem;box-shadow:0 5px 24px #0008}
-.site-foot a{color:var(--muted)}
-.site-foot a:hover{color:var(--accent)}
 .lineup{padding-top:36px}
 .lineup-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 13px;padding-top:11px;border-top:1px solid var(--line)}
 .lineup-toolbar p{color:var(--muted);font-size:.79rem}

@@ -1,7 +1,7 @@
-import { icons } from './art.js?v=4';
-import { ATTRIBUTES, GAME, POSITIONS, TIERS } from './rules.js?v=4';
-import { PACKS } from './packs.js?v=4';
-import { ATTRIBUTE_FIELDS, FIELD_ATTRIBUTES, validBirthDate } from './profile.js?v=4';
+import { icons } from './art.js?v=6';
+import { ATTRIBUTES, GAME, POSITIONS, TIERS } from './rules.js?v=6';
+import { PACKS } from './packs.js?v=6';
+import { ATTRIBUTE_FIELDS, FIELD_ATTRIBUTES, validBirthDate } from './profile.js?v=6';
 
 const entities = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, character => entities[character]);

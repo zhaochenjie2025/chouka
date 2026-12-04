@@ -1,5 +1,5 @@
-import { POSITION_GROUPS } from './themes.js?v=4';
-import { ageAt, ATTRIBUTE_FIELDS } from './profile.js?v=4';
+import { POSITION_GROUPS } from './themes.js?v=6';
+import { ageAt, ATTRIBUTE_FIELDS } from './profile.js?v=6';
 
 const positionGroups=new Map(Object.values(POSITION_GROUPS).flatMap(({positions},index)=>positions.map(position=>[position,index])));
 export const sortOptions = cards=>[

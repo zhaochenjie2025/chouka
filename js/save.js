@@ -1,5 +1,6 @@
-import { DEFAULT_FORMATION, FORMATIONS, GAME, grantLevelMilestones, TIERS } from './rules.js?v=5';
-import { PACKS } from './packs.js?v=5';
+import { DEFAULT_FORMATION, FORMATIONS, GAME, grantLevelMilestones, TIERS } from './rules.js?v=6';
+import { PACKS } from './packs.js?v=6';
+import { DEFAULT_REVEAL_STYLE, REVEAL_STYLES } from './entrance.js?v=6';
 
 export const SAVE_KEY = 'touchline-cards.save';
 const VERSION = 5;
@@ -11,7 +12,7 @@ export function freshSave(now = Date.now()) {
   return {
     version: VERSION, revision: 0, rewardAnchor: now,
     inventory: { ...packCounts(), normal: GAME.initialStock }, level: 1, xp: 0, pendingLevelRewards: {}, levelMilestones:{},lastRound: null, lastTimedReward:null,
-    owned: {}, team: { formation: DEFAULT_FORMATION, slots: {} }, reduceMotion: false
+    owned: {}, team: { formation: DEFAULT_FORMATION, slots: {} }, reduceMotion: false, revealStyle:DEFAULT_REVEAL_STYLE
   };
 }
 
@@ -70,7 +71,8 @@ function loadSave(storage) {
     levelMilestones,
     lastRound: readRound(saved.lastRound),
     lastTimedReward:readTimedReward(saved.lastTimedReward),
-    level: int(saved.level,1,1), xp: int(saved.xp), owned, team:{formation,slots},reduceMotion: saved.reduceMotion===true
+    level: int(saved.level,1,1), xp: int(saved.xp), owned, team:{formation,slots},reduceMotion: saved.reduceMotion===true,
+    revealStyle:Object.hasOwn(REVEAL_STYLES,saved.revealStyle)?saved.revealStyle:DEFAULT_REVEAL_STYLE
   };
   const backfilled=grantLevelMilestones(state);
   return {state,needsWrite:stored.version!==VERSION || backfilled.length>0};
