@@ -85,7 +85,7 @@ body:has(#game-dialog[open]){overflow:hidden}
 .dialog-pad{padding:clamp(22px,5vw,46px)}
 .dialog-pad p{line-height:1.65}
 .dialog-pad h2,.detail-copy h2,.result h2{font-size:clamp(1.7rem,3.8vw,2.8rem);line-height:1.1}
-.detail{display:grid;grid-template-columns:minmax(175px,.87fr) 1.13fr;gap:26px;padding:clamp(20px,4vw,34px);align-items:center}
+.detail{display:grid;grid-template-columns:minmax(175px,.87fr) 1.13fr;gap:26px;padding:clamp(20px,4vw,34px);align-items:start}
 .detail .card-art{aspect-ratio:3/4}
 .detail-copy{min-width:0;padding-right:6px}
 .detail-copy h2{margin:7px 0 6px}
@@ -95,8 +95,14 @@ body:has(#game-dialog[open]){overflow:hidden}
 .radar{width:min(100%,282px);margin-inline:auto;overflow:visible;font-family:var(--sans)}
 .radar-grid{fill:none;stroke:var(--line);stroke-width:1}
 .radar-value{fill:var(--accent);fill-opacity:.19;stroke:var(--accent);stroke-width:1.75}
+.radar-point{fill:var(--accent)}
 .radar text{font-size:9.5px;fill:var(--ink);text-anchor:middle;dominant-baseline:middle}
 .radar-note{text-align:center;color:var(--muted);font-size:.75rem}
+.card-stats h3{margin:14px 0 7px;font-size:.95rem}
+.detail-stats{display:grid;gap:0;margin:8px 0;color:var(--ink);font-size:.83rem}
+.detail-stats div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.detail-stats dt{color:var(--muted)}
+.detail-stats dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
 .result{position:relative;overflow:hidden;isolation:isolate;display:grid;justify-items:center;text-align:center;min-height:530px;padding:28px 18px;align-content:center;gap:10px}
 .result h2{min-height:1.1em}
 .result .card-art,.result .reveal-back{width:min(205px,53vw);aspect-ratio:3/4;margin:6px 0}

@@ -1,4 +1,5 @@
-import { LEVEL_MILESTONE, matchesTheme, PACKS, PROGRESSION, TIMED_REWARD } from './packs.js?v=9';
+import { LEVEL_MILESTONE, matchesTheme, PACKS, PROGRESSION, TIMED_REWARD } from './packs.js?v=10';
+import { playerDimensions } from './profile.js?v=10';
 
 export const TIERS = ['N', 'R', 'SR', 'SSR', 'UR'];
 export const XP = { N: 1, R: 2, SR: 4, SSR: 10, UR: 25 };
@@ -7,7 +8,6 @@ export const GAME = {
   initialStock: 30,
   batchSize: 10, rarityStep: .02, maxRarityBoost: 1, teamSize: 11, maxAttribute: 100
 };
-export const ATTRIBUTES = ['速度', '射门', '传球', '盘带', '防守', '身体'];
 export const POSITIONS = {
   GK: '门将', LB: '左后卫', CB: '中后卫', RB: '右后卫', LWB: '左翼卫', RWB: '右翼卫',
   DM: '后腰', CM: '中前卫', AM: '前腰', LM: '左前卫', RM: '右前卫', LW: '左边锋', RW: '右边锋', ST: '中锋'
@@ -213,7 +213,7 @@ export function compatible(player, position) {
 }
 
 export function power(player) {
-  return player.scores.reduce((total,score) => total + score, 0);
+  return playerDimensions(player).reduce((total,{score})=>score===null?total:total+score,0);
 }
 
 export function validLineup(team, owned, players) {

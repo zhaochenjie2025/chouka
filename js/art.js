@@ -1,5 +1,3 @@
-import { ATTRIBUTES } from "./rules.js?v=9";
-
 function svg(body){
   return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+body+'</svg>';
 }
@@ -17,19 +15,24 @@ export const icons={
   close:svg('<path d="m6 6 12 12M6 18 18 6"/>')
 };
 
-export function radar(scores){
-  const labels = ATTRIBUTES;
+export function radar(dimensions){
   function point(index,fraction){
     const angle = (index*60-90)*Math.PI/180;
     return [135+67*fraction*Math.cos(angle),108+67*fraction*Math.sin(angle)];
   }
   const ring = (values,className)=>'<polygon class="'+className+'" points="'+values.map((value,index)=>point(index,value).join(',')).join(' ')+'"/>';
-  const rings = [.25,.5,.75,1].map(fraction=>ring(labels.map(()=>fraction),'radar-grid')).join('');
-  const axes = labels.map((label,index)=>{
+  const rings = [.25,.5,.75,1].map(fraction=>ring(dimensions.map(()=>fraction),'radar-grid')).join('');
+  const axes = dimensions.map(({label,score},index)=>{
     const [endX,endY]=point(index,1);
     const [textX,textY]=point(index,1.46);
-    return '<path class="radar-grid" d="M135 108 L'+endX+' '+endY+'"/><text x="'+textX+'" y="'+textY+'">'+label+' '+scores[index]+'</text>';
+    return '<path class="radar-grid" d="M135 108 L'+endX+' '+endY+'"/><text x="'+textX+'" y="'+textY+'">'+label+' '+(score===null?'—':score)+'</text>';
   }).join('');
-  const description = labels.map((label,index)=>label+' '+scores[index]).join('，');
-  return '<svg class="radar" viewBox="0 0 270 218" role="img" aria-label="六维游戏评分，'+description+'">'+rings+axes+ring(scores.map(score=>score/100),'radar-value')+'</svg>';
+  const plot=dimensions.every(({score})=>score!==null)?ring(dimensions.map(({score})=>score/100),'radar-value'):
+    dimensions.map(({score},index)=>{
+      if (score===null) return '';
+      const [x,y]=point(index,score/100);
+      return '<circle class="radar-point" cx="'+x+'" cy="'+y+'" r="3"/>';
+    }).join('');
+  const description = dimensions.map(({label,score})=>label+' '+(score??'暂无数据')).join('，');
+  return '<svg class="radar" viewBox="0 0 270 218" role="img" aria-label="六维游戏评分，'+description+'">'+rings+axes+plot+'</svg>';
 }

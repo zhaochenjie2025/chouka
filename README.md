@@ -19,7 +19,7 @@ npx --yes http-server . -a 127.0.0.1 -p 8080 -c-1
 
 ## 编辑卡池
 
-卡池在仓库根目录的 `players.json`。下面是一条可复制到数组中的球员记录，示例画像使用站点自带图片。添加前请为新卡换用对应的画像路径，数组记录之间用逗号分隔。
+卡池在仓库根目录的 `players.json`。下面分别是场上球员和门将的填写示例。
 
 ```json
 {
@@ -32,22 +32,60 @@ npx --yes http-server . -a 127.0.0.1 -p 8080 -c-1
   "countryCode": "CHN",
   "mainPosition": "LB",
   "otherPositions": ["LWB", "LM"],
-  "rarity": "R",
+  "rating": 76,
   "description": "擅长在边路协防，抢回球后喜欢沿边线推进。",
   "scores": [83, 54, 75, 72, 85, 81],
   "portrait": "assets/players/ines.svg",
   "portraitPosition": "50% 30%",
   "birthDate": "2006-06-18",
+  "heightCm": 179,
+  "weightKg": 72,
   "preferredFoot": "left",
+  "weakFootFrequency": 3,
+  "weakFootAccuracy": 4,
   "league": null,
   "careerStatus": "active",
   "enabled": true
 }
 ```
 
+```json
+{
+  "id": "lin-yue-01",
+  "playerId": "lin-yue",
+  "name": "林越",
+  "latin": "Lin Yue",
+  "fictional": true,
+  "country": "中国",
+  "countryCode": "CHN",
+  "mainPosition": "GK",
+  "otherPositions": [],
+  "rating": 78,
+  "description": "善于单刀出击，常用长传发动反击。",
+  "scores": [64, 28, 70, 48, 80, 74],
+  "goalkeeperScores": {
+    "diving": 82,
+    "reflexes": 84,
+    "handling": 78,
+    "positioning": 80,
+    "rushing": 85,
+    "kicking": 77
+  },
+  "portrait": "assets/players/amara.svg",
+  "heightCm": 188,
+  "weightKg": 80,
+  "preferredFoot": "both",
+  "weakFootFrequency": null,
+  "weakFootAccuracy": null,
+  "enabled": true
+}
+```
+
 - **新增球员**　使用唯一的卡牌 `id`，建议用小写字母、数字和连字符。同一球员的不同版本应使用不同卡牌 `id`，共用 `playerId`，这样阵容只允许其中一张同时上阵。首次创建后保留这两个 ID。主位置、兼容位置代码见 `js/rules.js` 中的 `POSITIONS`。没有兼容位置时可省略 `otherPositions` 或写空数组。
 - **更换画像**　把图片放进 `assets/players/`，更新 `portrait`，例如 `assets/players/chen-hai.webp`。可用 JPG、PNG、WebP、AVIF 或 SVG。用 `portraitPosition` 微调照片裁切，格式为水平百分比和垂直百分比。
-- **修改评分**　`scores` 依次为速度、射门、传球、盘带、防守、身体，每项是 0 到 100 的整数。这六项相加决定阵容战力。图鉴总评排序沿用右下角的卡面 `rating`，省略时沿用原规则取六维平均值并四舍五入。图鉴用属性名匹配单项评分。将来录入门将专用评分时，在可选的 `attributes` 对象中使用 `diving`、`handling`、`kicking`、`reflexes`、`keeperSpeed`、`positioning`。排序中没有记录的属性和年龄始终排在末尾。更新资料时保留原 `id`。
+- **修改评分**　场上球员的 `scores` 依次为速度、射门、传球、盘带、防守、身体。主位置为门将的卡使用 `goalkeeperScores` 的扑救、反应、手控、站位、出击、开球，开球衡量用脚发球的距离和落点控制。各项通过 0–100 的整数评定，缺项填 `null`。阵容战力相加各位置适用的已知分数，图鉴排序时缺项排在末尾。门将记录仍保留 `scores` 供旧数据兼容。总评 `rating` 独立决定稀有度和总评排序。更新资料时保留原 `id`。
+- **录入身体资料**　`heightCm` 和 `weightKg` 使用厘米和公斤，缺项填 `null`。惯用脚 `preferredFoot` 填 `left`、`right`、`both` 或 `null`。可在 `profileSources` 按字段记录来源。
+- **用脚评级**　`weakFootFrequency` 衡量球员主动使用非惯用脚的倾向，从 1（极少）、2（较少）、3（有时）、4（经常）到 5（非常经常）。`weakFootAccuracy` 衡量非惯用脚传球、射门等动作的稳定程度，从 1（很不稳定）、2（偏低）、3（一般）、4（稳定）到 5（非常稳定）。两项分别评定，缺乏依据时填 `null`。确认双脚均衡且未区分主副脚时填 `both`，两项在详情显示「不适用」。
 - **停发旧卡**　把 `enabled` 改成 `false`，保留整条记录和画像。旧卡退出抽取池，收藏者依然可以查看、上阵和统计战力。每档稀有度始终要有至少一张启用的卡。
 - **检查修改**　保存文件后刷新本地 HTTP 页面。新增卡会出现在图鉴中，已收藏卡的详情会读取当前数据。出现数据错误时，页面会显示对应卡牌 ID 或记录序号。
 

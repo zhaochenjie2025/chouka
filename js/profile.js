@@ -2,11 +2,28 @@ export const FIELD_ATTRIBUTES = [
   ['speed','速度'],['shooting','射门'],['passing','传球'],['dribbling','盘带'],['defense','防守'],['physical','身体']
 ];
 export const KEEPER_ATTRIBUTES = [
-  ['diving','门将扑救'],['handling','门将手控'],['kicking','门将长传'],
-  ['reflexes','门将反应'],['keeperSpeed','门将速度'],['positioning','门将站位']
+  ['diving','扑救'],['reflexes','反应'],['handling','手控'],
+  ['positioning','站位'],['rushing','出击'],['kicking','开球']
 ];
 export const ATTRIBUTE_FIELDS = [...FIELD_ATTRIBUTES,...KEEPER_ATTRIBUTES];
 export const datePattern = /^\d{4}-\d{2}-\d{2}$/;
+
+export function playerDimensions(card) {
+  const keeper=card.mainPosition==='GK';
+  const fields=keeper?KEEPER_ATTRIBUTES:FIELD_ATTRIBUTES;
+  return fields.map(([key,label],index)=>({
+    key,label,score:keeper?card.goalkeeperScores?.[key]??null:card.scores[index]
+  }));
+}
+
+export function footLabel(foot) {
+  return {left:'左脚',right:'右脚',both:'双脚'}[foot]??'未知';
+}
+
+export function weakFootLabel(foot,score) {
+  if (foot==='both') return '不适用';
+  return Number.isInteger(score)?score+' / 5':'暂无数据';
+}
 
 export function rarityForRating(rating) {
   if (rating>95) return 'UR';

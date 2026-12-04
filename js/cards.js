@@ -1,7 +1,7 @@
-import { icons } from './art.js?v=9';
-import { ATTRIBUTES, GAME, POSITIONS, TIERS } from './rules.js?v=9';
-import { PACKS } from './packs.js?v=9';
-import { ATTRIBUTE_FIELDS, FIELD_ATTRIBUTES, rarityForRating, validBirthDate } from './profile.js?v=9';
+import { icons } from './art.js?v=10';
+import { GAME, POSITIONS, TIERS } from './rules.js?v=10';
+import { PACKS } from './packs.js?v=10';
+import { FIELD_ATTRIBUTES, KEEPER_ATTRIBUTES, playerDimensions, rarityForRating, validBirthDate } from './profile.js?v=10';
 
 const entities = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, character => entities[character]);
@@ -9,6 +9,9 @@ export const pad = value => String(value).padStart(2,'0');
 const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const portraitPath = /^assets\/players\/[a-z0-9/_-]+\.(?:avif|webp|png|svg|jpe?g)$/i;
 const clubBadgePath = /^assets\/clubs\/[a-z0-9_-]+\.(?:avif|webp|png|svg|jpe?g)$/i;
+const positive=value=>Number.isFinite(value) && value>0?value:null;
+const footGrade=value=>Number.isInteger(value) && value>=1 && value<=5?value:null;
+const validScore=score=>Number.isInteger(score) && score>=0 && score<=GAME.maxAttribute;
 
 export function readPlayers(list) {
   if (!Array.isArray(list)) throw new Error('players.json 应包含一个球员数组。');
@@ -31,8 +34,7 @@ export function readPlayers(list) {
         (player.league!=null && (typeof player.league!=='string' || !player.league.trim())) ||
         (player.rating!=null && (!Number.isFinite(player.rating) || player.rating<0 || player.rating>100)) ||
         !portraitPath.test(player.portrait ?? '') ||
-        !Array.isArray(player.scores) || player.scores.length !== ATTRIBUTES.length ||
-        !player.scores.every(score=>Number.isInteger(score) && score>=0 && score<=GAME.maxAttribute)) {
+        !Array.isArray(player.scores) || player.scores.length !== FIELD_ATTRIBUTES.length || !player.scores.every(validScore)) {
       throw new Error('卡牌 '+player.id+' 的资料、位置、评分或画像路径有误。');
     }
     const hasCurrentClub=player.careerStatus==='active' && player.clubStatus==='confirmed' &&
@@ -43,16 +45,27 @@ export function readPlayers(list) {
       club:hasCurrentClub?player.club.trim():null,
       clubBadge:hasCurrentClub && clubBadgePath.test(player.clubBadge??'')?player.clubBadge:null,
       portraitPosition:/^\d{1,3}% \d{1,3}%$/.test(player.portraitPosition ?? '') ? player.portraitPosition : '50% 30%',
-      rating:player.rating ?? Math.round(player.scores.reduce((total,score)=>total+score,0)/ATTRIBUTES.length)
+      rating:player.rating ?? Math.round(player.scores.reduce((total,score)=>total+score,0)/FIELD_ATTRIBUTES.length),
+      heightCm:positive(player.heightCm), weightKg:positive(player.weightKg),
+      weakFootFrequency:footGrade(player.weakFootFrequency), weakFootAccuracy:footGrade(player.weakFootAccuracy)
     };
     card.rarity=rarityForRating(card.rating);
-    const defaultFields=Object.fromEntries(FIELD_ATTRIBUTES.map(([field],index)=>[field,player.scores[index]]));
-    const suppliedFields=Object.fromEntries(ATTRIBUTE_FIELDS.filter(([field])=>Object.hasOwn(player.attributes??{},field)).map(([field])=>{
-      const score=player.attributes[field];
-      if (score!==null && (!Number.isInteger(score) || score<0 || score>GAME.maxAttribute)) throw new Error('卡牌 '+player.id+' 的属性 '+field+' 有误。');
-      return [field,score];
-    }));
-    card.attributes={...defaultFields,...suppliedFields};
+    if (card.mainPosition==='GK') {
+      card.goalkeeperScores=Object.fromEntries(KEEPER_ATTRIBUTES.map(([key])=>{
+        const score=player.goalkeeperScores?.[key];
+        if (score!=null && !validScore(score)) throw new Error('卡牌 '+player.id+' 的门将属性 '+key+' 有误。');
+        return [key,score??null];
+      }));
+    }
+    card.attributes=Object.fromEntries(playerDimensions(card).map(({key,score})=>[key,score]));
+    if (card.mainPosition!=='GK') {
+      for (const [key] of FIELD_ATTRIBUTES) {
+        if (!Object.hasOwn(player.attributes??{},key)) continue;
+        const score=player.attributes[key];
+        if (score!==null && !validScore(score)) throw new Error('卡牌 '+player.id+' 的属性 '+key+' 有误。');
+        card.attributes[key]=score;
+      }
+    }
     players.set(card.id,card);
   }
   const available = new Set([...players.values()].filter(card=>card.enabled).map(card=>card.rarity));

@@ -1,14 +1,14 @@
-import { icons, radar } from './art.js?v=9';
-import { cardArt, escapeHTML, packSealLayers, packWrapper, pad, readPlayers } from './cards.js?v=9';
-import { claimLevelRewards, claimReward, FORMATIONS, GAME, openPacks, packPools, pendingMilestones, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=9';
-import { LEVEL_MILESTONE, PACKS, PACKS_PER_BATCH, PROGRESSION, TIMED_REWARD } from './packs.js?v=9';
-import { SAVE_KEY, readSave, transact } from './save.js?v=9';
-import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js?v=9';
-import { createReveal } from './reveal.js?v=9';
-import { REVEAL_STYLES } from './clues.js?v=9';
-import { matchesSearch, searchTerm, sortCollection, sortOptions } from './album.js?v=9';
-import { ageAt, clubLabel } from './profile.js?v=9';
-import { renderTimedReward } from './timed-rewards.js?v=9';
+import { icons, radar } from './art.js?v=10';
+import { cardArt, escapeHTML, packSealLayers, packWrapper, pad, readPlayers } from './cards.js?v=10';
+import { claimLevelRewards, claimReward, FORMATIONS, GAME, openPacks, packPools, pendingMilestones, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=10';
+import { LEVEL_MILESTONE, PACKS, PACKS_PER_BATCH, PROGRESSION, TIMED_REWARD } from './packs.js?v=10';
+import { SAVE_KEY, readSave, transact } from './save.js?v=10';
+import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js?v=10';
+import { createReveal } from './reveal.js?v=10';
+import { REVEAL_STYLES } from './clues.js?v=10';
+import { matchesSearch, searchTerm, sortCollection, sortOptions } from './album.js?v=10';
+import { ageAt, clubLabel, footLabel, playerDimensions, weakFootLabel } from './profile.js?v=10';
+import { renderTimedReward } from './timed-rewards.js?v=10';
 
 const get = id => document.getElementById(id);
 const actions = action => [...document.querySelectorAll('[data-action="'+action+'"]')];
@@ -263,11 +263,27 @@ function progressDialog(focusMotion=false) {
   if (focusMotion) get('motion-setting').focus();
 }
 
+function cardStats(card,dimensions,incomplete) {
+  const ratings=dimensions.map(({label,score})=>[label,score??'暂无数据']);
+  const details=[
+    ['身高（cm）',card.heightCm??'暂无数据'],['体重（kg）',card.weightKg??'暂无数据'],['惯用脚',footLabel(card.preferredFoot)],
+    ['非惯用脚使用频率',weakFootLabel(card.preferredFoot,card.weakFootFrequency)],
+    ['非惯用脚准确度',weakFootLabel(card.preferredFoot,card.weakFootAccuracy)]
+  ];
+  const list=rows=>`<dl class="detail-stats">${rows.map(([label,value])=>`<div><dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl>`;
+  return `<section class="card-stats"><h3>${card.mainPosition==='GK'?'门将六维':'球员六维'}</h3>${radar(dimensions)}
+    <p class="radar-note">${incomplete?'评分资料不全 · 图中仅标出已知数值':'六维游戏评分 / 满分 100'}</p>
+    ${list(ratings)}${card.mainPosition==='GK'?'<p class="metadata">开球衡量用脚发球的距离和落点控制。</p>':''}
+    <h3>身体与用脚</h3>${list(details)}</section>`;
+}
+
 function renderDetails(card,{onPitch=false}={}) {
   const count = state.owned[card.id] || 0;
   const age = ageAt(card);
   const other = card.otherPositions.filter(position=>position!==card.mainPosition).map(position=>POSITIONS[position]);
   const back = onPitch ? 'return-lineup' : reveal.active ? 'return-result' : null;
+  const dimensions=playerDimensions(card);
+  const incomplete=dimensions.some(({score})=>score===null);
   bodySlot.innerHTML = `<div class="detail">${cardArt(card,false,{eager:true})}<div class="detail-copy">
     <p class="section-tag">${card.rarity} / NO. ${pad(card.number)}</p><div class="detail-title"><h2 id="dialog-title">${escapeHTML(card.name)}</h2>${count && !reveal.preview?favoriteButton(card):''}</div>
     ${card.latin?'<p class="roman">'+escapeHTML(card.latin)+'</p>':''}
@@ -275,8 +291,8 @@ function renderDetails(card,{onPitch=false}={}) {
     ${card.ratingBasis==='provisional'?'<p class="metadata">暂定游戏评分</p>':''}
     <p class="metadata">${escapeHTML(card.country)} · ${POSITIONS[card.mainPosition]} · ${age===null?'年龄未知':age+' 岁'}${card.fictional?' · 虚构球员':''}${reveal.preview?'':' · 持有 '+count+' 张'}${card.enabled?'':' · 已停发'}</p>
     ${other.length?'<p class="metadata">其他位置 '+other.join('、')+'</p>':''}
-    ${onPitch?'<p class="power-detail">战力贡献 <strong>'+power(card)+'</strong></p>':''}
-    <p class="bio">${escapeHTML(card.description)}</p>${radar(card.scores)}<p class="radar-note">六维游戏评分 / 满分 100</p>
+    ${onPitch?'<p class="power-detail">战力贡献 <strong>'+power(card)+'</strong>'+(incomplete?' · 按已知评分计算':'')+'</p>':''}
+    <p class="bio">${escapeHTML(card.description)}</p>${cardStats(card,dimensions,incomplete)}
     ${back?'<button type="button" class="text-button return-result" data-action="'+back+'">'+(onPitch?'返回阵容位置':'返回揭卡结果')+' '+icons.arrow+'</button>':''}
   </div></div>`;
   showDialog();

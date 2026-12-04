@@ -1,4 +1,4 @@
-import { clubLabel } from './profile.js?v=9';
+import { clubLabel } from './profile.js?v=10';
 
 export const REVEAL_STYLES = {classic:'经典版',clues:'线索揭晓版'};
 export const DEFAULT_REVEAL_STYLE = 'clues';
