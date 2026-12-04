@@ -1,4 +1,4 @@
-import { ATTRIBUTES } from "./rules.js";
+import { ATTRIBUTES } from "./rules.js?v=3";
 
 function svg(body){
   return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+body+'</svg>';

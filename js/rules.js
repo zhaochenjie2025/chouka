@@ -1,14 +1,12 @@
+import { matchesTheme, PACKS } from './packs.js?v=3';
+
 export const TIERS = ['N', 'R', 'SR', 'SSR', 'UR'];
 export const XP = { N: 1, R: 2, SR: 4, SSR: 10, UR: 25 };
 const BASE_RATES = { N: 70, R: 25, SR: 4.994, SSR: .005, UR: .001 };
 
-export const PACKS = {
-  normal: { name: '普通包', minimum: 'N' },
-  guaranteed: { name: 'SR 保底包', minimum: 'SR' }
-};
 export const GAME = {
   initialStock: 30, rewardInterval: 10 * 60 * 1000, rewardPacks: 20, rewardLimit: 3,
-  batchSize: 10, levelPacks: 5, guaranteedEvery: 5, firstXP: 20, xpStep: 5,
+  batchSize: 10, firstXP: 20, xpStep: 5,
   maxXP: 100, rarityStep: .02, maxRarityBoost: 1, teamSize: 11, maxAttribute: 100
 };
 export const ATTRIBUTES = ['速度', '射门', '传球', '盘带', '防守', '身体'];
@@ -47,18 +45,30 @@ export function experienceNeeded(level) {
   return Math.min(GAME.maxXP, GAME.firstXP + (level - 1) * GAME.xpStep);
 }
 
-export function probabilities(level, pack) {
+export function packPools(cards) {
+  const enabled = [...cards].filter(card=>card.enabled);
+  return Object.fromEntries(Object.entries(PACKS).map(([id,config])=>{
+    const minimum = TIERS.indexOf(config.minimum || 'N');
+    const eligible = enabled.filter(card=>matchesTheme(card, config.filter));
+    return [id,Object.fromEntries(TIERS.map((tier,index)=>[tier,index<minimum?[]:eligible.filter(card=>card.rarity===tier)]))];
+  }));
+}
+
+export function probabilities(level, pack, pool) {
   const boost = Math.min(GAME.maxRarityBoost, (level - 1) * GAME.rarityStep);
   const ssrGain = BASE_RATES.SSR * boost;
   const urGain = BASE_RATES.UR * boost;
   const chances = {...BASE_RATES, N: BASE_RATES.N - ssrGain - urGain, SSR: BASE_RATES.SSR + ssrGain, UR: BASE_RATES.UR + urGain};
-  const minimum = PACKS[pack].minimum;
-  if (minimum === 'SR') {
-    chances.SR += chances.N + chances.R;
-    chances.N = 0;
-    chances.R = 0;
+  const minimum = PACKS[pack].minimum || 'N';
+  const allowed = TIERS.slice(TIERS.indexOf(minimum));
+  const lowest = pool ? allowed.find(tier=>pool[tier].length) : minimum;
+  const result = Object.fromEntries(TIERS.map(tier=>[tier,0]));
+  if (!lowest) return result;
+  for (const [index,tier] of TIERS.entries()) {
+    const promoted = index<TIERS.indexOf(minimum)?minimum:tier;
+    result[pool && !pool[promoted].length ? lowest : promoted] += chances[tier];
   }
-  return chances;
+  return result;
 }
 
 export function rewardStatus(anchor, now = Date.now()) {
@@ -77,17 +87,33 @@ export function claimReward(state, now = Date.now()) {
   return packs;
 }
 
-export function openPacks(state, pack, count, pools, random = Math.random) {
-  if (!Object.hasOwn(PACKS, pack) || ![1,GAME.batchSize].includes(count) || state.inventory[pack] < count) return null;
+export function claimLevelRewards(state) {
+  const rewards = Object.fromEntries(Object.entries(state.pendingLevelRewards).filter(([,count])=>count>0));
+  if (!Object.keys(rewards).length) return null;
+  for (const [pack,count] of Object.entries(rewards)) state.inventory[pack] += count;
+  state.pendingLevelRewards = {};
+  return rewards;
+}
+
+function levelReward(random) {
+  const choices = Object.entries(PACKS).filter(([,pack])=>pack.weight>0);
+  let roll = random()*choices.reduce((sum,[,pack])=>sum+pack.weight,0);
+  return (choices.find(([,pack])=>(roll-=pack.weight)<0) || choices.at(-1))[0];
+}
+
+export function openPacks(state, pack, count, pools, random = Math.random, rewardRandom = random) {
+  const pool = pools[pack];
+  if (!pool || ![1,GAME.batchSize].includes(count) || state.inventory[pack] < count || !TIERS.some(tier=>pool[tier].length)) return null;
   state.inventory[pack] -= count;
   const cards = [];
   const before = state.level;
   for (let index = 0; index < count; index++) {
-    const chances = probabilities(state.level, pack);
+    const chances = probabilities(state.level,pack,pool);
     let roll = random() * 100;
-    const rarity = TIERS.find(tier => (roll -= chances[tier]) < 0) || 'UR';
-    const pool = pools[rarity];
-    const player = pool[Math.floor(random() * pool.length)];
+    const drawable = TIERS.filter(tier=>chances[tier]>0);
+    const rarity = drawable.find(tier=>(roll-=chances[tier])<0) || drawable.at(-1);
+    const candidates = pool[rarity];
+    const player = candidates[Math.floor(random()*candidates.length)];
     const isNew = !Object.hasOwn(state.owned, player.id);
     state.owned[player.id] = (state.owned[player.id] || 0) + 1;
     const xp = XP[rarity];
@@ -95,12 +121,17 @@ export function openPacks(state, pack, count, pools, random = Math.random) {
     while (state.xp >= experienceNeeded(state.level)) {
       state.xp -= experienceNeeded(state.level);
       state.level++;
-      state.inventory.normal += GAME.levelPacks;
-      if (state.level % GAME.guaranteedEvery === 0) state.inventory.guaranteed++;
+      const reward = levelReward(rewardRandom);
+      state.pendingLevelRewards[reward] = (state.pendingLevelRewards[reward] || 0) + 1;
     }
     cards.push({player,isNew,xp});
   }
-  return {cards,levels:state.level-before,guaranteed:Math.floor(state.level/GAME.guaranteedEvery)-Math.floor(before/GAME.guaranteedEvery),sample:false};
+  const round = {
+    pack, levels:state.level-before,
+    cards:cards.map(({player,xp,isNew})=>({id:player.id,rarity:player.rarity,xp,isNew}))
+  };
+  state.lastRound = round;
+  return { ...round, cards };
 }
 
 export function compatible(player, position) {

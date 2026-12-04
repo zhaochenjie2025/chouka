@@ -1,9 +1,10 @@
-import { icons, radar } from './art.js';
-import { cardArt, escapeHTML, packWrapper, pad, readPlayers } from './cards.js';
-import { claimReward, changeFormation, experienceNeeded, FORMATIONS, GAME, openPacks, PACKS, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js';
-import { SAVE_KEY, readSave, transact } from './save.js';
-import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js';
-import { createReveal } from './reveal.js';
+import { icons, radar } from './art.js?v=3';
+import { cardArt, escapeHTML, packWrapper, pad, readPlayers } from './cards.js?v=3';
+import { claimLevelRewards, claimReward, changeFormation, experienceNeeded, GAME, openPacks, packPools, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=3';
+import { PACKS } from './packs.js?v=3';
+import { SAVE_KEY, readSave, transact } from './save.js?v=3';
+import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js?v=3';
+import { createReveal } from './reveal.js?v=3';
 
 const get = id => document.getElementById(id);
 const actions = action => [...document.querySelectorAll('[data-action="'+action+'"]')];
@@ -23,11 +24,9 @@ let drag = null;
 let suppressPackClick = false;
 
 const reduceMotion = () => state.reduceMotion || systemMotion.matches;
-const previews = {SR:'haaland',SSR:'mbappe',UR:'messi'};
-function example(tier) {
-  const preferred = players.get(previews[tier]);
-  return preferred?.enabled && preferred.rarity===tier ? preferred : pools[tier][0];
-}
+const packEntries = Object.entries(PACKS);
+const rewardCount = () => Object.values(state.pendingLevelRewards).reduce((sum,count)=>sum+count,0);
+const hasCandidates = () => TIERS.some(tier=>pools[pack][tier].length);
 
 function showDialog(mode='standard') {
   dialog.dataset.mode = mode;
@@ -61,30 +60,39 @@ function renderCollection() {
 }
 
 function renderStatus(now=Date.now()) {
-  get('stock-normal').textContent = state.inventory.normal;
-  get('stock-guaranteed').textContent = state.inventory.guaranteed;
   for (const element of document.querySelectorAll('[data-level]')) element.textContent = pad(state.level);
   get('xp').textContent = state.xp+' / '+experienceNeeded(state.level)+' XP';
   get('xp-bar').max = experienceNeeded(state.level);
   get('xp-bar').value = state.xp;
-  const name = PACKS[pack].name;
-  get('single-label').textContent = '打开 1 个'+name;
+  const {name,description} = PACKS[pack];
   packTrigger.setAttribute('aria-label','点击或横拖封口撕开'+name);
-  get('pack-graphic').dataset.pack = pack;
-  for (const item of get('pack-graphic').querySelectorAll('[data-pack-name]')) item.textContent = name;
-  for (const item of get('pack-graphic').querySelectorAll('[data-pack-en]')) item.textContent = pack==='normal'?'STANDARD PACK':'SR GUARANTEED';
-  for (const button of document.querySelectorAll('[data-pack]')) {
-    if (button instanceof HTMLButtonElement) button.setAttribute('aria-pressed',String(button.dataset.pack===pack));
+  const graphic = get('pack-graphic');
+  if (graphic.dataset.pack !== pack) {
+    const wrapper = packWrapper(icons,pack);
+    graphic.innerHTML='<span class="pack-split pack-base">'+wrapper+'</span><span class="pack-split pack-cap">'+wrapper+'</span><span class="pack-seam"></span>';
+    graphic.dataset.pack=pack;
   }
-  const chances = probabilities(state.level,pack);
+  get('pack-picker').value = pack;
+  for (const [id] of packEntries) {
+    const row = document.querySelector('[data-pack="'+id+'"]');
+    row.setAttribute('aria-pressed',String(id===pack));
+    row.querySelector('strong').textContent = state.inventory[id];
+  }
+  const chances = probabilities(state.level,pack,pools[pack]);
   get('odds').innerHTML = TIERS.map(tier=>`<div data-rarity="${tier}"><dt>${tier}</dt><dd>${numberFormat.format(chances[tier])}%</dd></div>`).join('');
   get('odds-title').textContent = name+' · LV.'+pad(state.level);
+  get('theme-detail').hidden = !description;
+  get('theme-detail').textContent = description || '';
+  get('level-pending').textContent = '待领取卡包 × '+rewardCount();
+  for (const button of actions('claim-level')) button.hidden = !rewardCount();
+  actions('last-round')[0].hidden = !state.lastRound;
   renderRewards(now);
 }
 
 function renderRewards(now=Date.now()) {
   const {batches,wait} = rewardStatus(state.rewardAnchor,now);
   const stock = state.inventory[pack];
+  const drawable = hasCandidates();
   const seconds = Math.ceil(wait/1000);
   const countdown = pad(Math.floor(seconds/60))+':'+pad(seconds%60);
   get('clock').textContent = batches ? '可领取' : countdown;
@@ -95,11 +103,13 @@ function renderRewards(now=Date.now()) {
   get('claim').hidden = !batches;
   get('claim').disabled = busy;
   get('claim').textContent = '领取 '+batches*GAME.rewardPacks+' 包';
-  for (const button of actions('open')) button.disabled = busy || stock < 1;
-  for (const button of actions('batch')) button.disabled = busy || stock < GAME.batchSize;
-  get('stock-hint').textContent = stock===0
+  for (const button of actions('claim-level')) button.disabled = busy;
+  for (const button of actions('open')) button.disabled = busy || !drawable || stock < 1;
+  for (const button of actions('batch')) button.disabled = busy || !drawable || stock < GAME.batchSize;
+  actions('last-round')[0].disabled = busy;
+  get('stock-hint').textContent = !drawable ? '暂无符合条件且启用的球员卡。' : stock===0
     ? pack==='normal' ? (batches?'库存已用完，请手动领包。':'库存已用完，下批 '+countdown)
-      : '暂无 SR 保底包，每逢 '+GAME.guaranteedEvery+' 的倍数级获赠 1 包。'
+      : '暂无此卡包，可通过升级奖励获得。'
     : stock<GAME.batchSize ? '集满 '+GAME.batchSize+' 个同类卡包可十连。' : '十连消耗 '+GAME.batchSize+' 个'+PACKS[pack].name+'。';
 }
 
@@ -153,23 +163,25 @@ async function openSelected(count, gesture=null) {
 }
 
 function progressDialog(focusMotion=false) {
-  bodySlot.innerHTML = `<section class="dialog-pad"><h2 id="dialog-title">收藏者等级</h2><p>每升一级奖励 ${GAME.levelPacks} 个普通包。每逢 ${GAME.guaranteedEvery} 的倍数级额外奖励 1 个 SR 保底包。</p>
+  bodySlot.innerHTML = `<section class="dialog-pad"><h2 id="dialog-title">收藏者等级</h2><p>每升一级随机获得 1 个待领取卡包。</p>
     <div class="level-summary"><strong>LV.${pad(state.level)}</strong><span>${state.xp} / ${experienceNeeded(state.level)} XP</span></div>
     <progress aria-label="当前经验" max="${experienceNeeded(state.level)}" value="${state.xp}"></progress>
+    <p class="level-pending">待领取卡包 × ${rewardCount()}</p>
+    <button type="button" class="secondary" data-action="claim-level" ${rewardCount()?'':'hidden'}>领取升级奖励</button>
     <label class="motion-setting"><input type="checkbox" id="motion-setting" ${state.reduceMotion?'checked':''}>减少动态效果</label>
-    <p class="setting-note">${systemMotion.matches?'系统已开启减少动态效果。':'系统开启减少动态效果时，揭卡会直接展示结果。'}</p></section>`;
+    <p class="setting-note">${systemMotion.matches?'系统已开启减少动态效果。':'减少动态效果时，卡牌仍会依序揭晓。'}</p></section>`;
   showDialog();
   if (focusMotion) get('motion-setting').focus();
 }
 
-function renderDetails(card,{sample=false,onPitch=false}={}) {
+function renderDetails(card,{onPitch=false}={}) {
   const count = state.owned[card.id] || 0;
   const other = card.otherPositions.filter(position=>position!==card.mainPosition).map(position=>POSITIONS[position]);
   const back = onPitch ? 'return-lineup' : reveal.active ? 'return-result' : null;
   bodySlot.innerHTML = `<div class="detail">${cardArt(card,false,{eager:true})}<div class="detail-copy">
     <p class="section-tag">${card.rarity} / NO. ${pad(card.number)}</p><h2 id="dialog-title">${escapeHTML(card.name)}</h2>
     ${card.latin?'<p class="roman">'+escapeHTML(card.latin)+'</p>':''}
-    <p class="metadata">${escapeHTML(card.country)} · ${POSITIONS[card.mainPosition]}${card.fictional?' · 虚构球员':''} · ${sample?'样卡预览':'持有 '+count+' 张'}${card.enabled?'':' · 已停发'}</p>
+    <p class="metadata">${escapeHTML(card.country)} · ${POSITIONS[card.mainPosition]}${card.fictional?' · 虚构球员':''} · 持有 ${count} 张${card.enabled?'':' · 已停发'}</p>
     ${other.length?'<p class="metadata">其他位置 '+other.join('、')+'</p>':''}
     ${onPitch?'<p class="power-detail">战力贡献 <strong>'+power(card)+'</strong></p>':''}
     <p class="bio">${escapeHTML(card.description)}</p>${radar(card.scores)}<p class="radar-note">六维游戏评分 / 满分 100</p>
@@ -200,32 +212,37 @@ async function changeSpot(id) {
   }
 }
 
-function showOptions() {
-  bodySlot.innerHTML = `<section class="dialog-pad effect-options"><h2 id="dialog-title">预览特效</h2><p>独立演示，库存、经验和图鉴保持原值。</p>
-    <div class="effect-choices">${Object.keys(previews).map(tier=>`<button type="button" data-action="sample" data-tier="${tier}" class="effect-choice" data-rarity="${tier}"><strong class="tier">${tier}</strong><span>${escapeHTML(example(tier).name)}</span>${icons.arrow}</button>`).join('')}</div>
-    <button type="button" class="secondary" data-action="sample-batch">体验十连样例 ${icons.arrow}</button></section>`;
-  showDialog();
-  bodySlot.querySelector('[data-action=sample]').focus();
+function showLastRound() {
+  if (!state.lastRound) return;
+  const cards = state.lastRound.cards.map(entry=>{
+    const player = players.get(entry.id);
+    return {...entry,player:player?{...player,rarity:entry.rarity}:null};
+  });
+  reveal.start({...state.lastRound,cards},null,true);
 }
-function sampleBatch() {
-  const tiers = ['N','R','N','R','SR','SSR','N','R','UR','N'];
-  return {cards:tiers.map(tier=>({player:example(tier)})),sample:true,pack:'normal'};
+
+async function collectLevelRewards() {
+  const claimed = await update(claimLevelRewards);
+  if (!claimed) return;
+  const rows = Object.entries(claimed).map(([id,count])=>`<div><dt>${escapeHTML(PACKS[id].name)}</dt><dd>× ${count}</dd></div>`).join('');
+  bodySlot.innerHTML = `<section class="dialog-pad"><h2 id="dialog-title">已领取升级奖励</h2><dl class="claim-list">${rows}</dl><button type="button" class="primary" data-action="close">完成</button></section>`;
+  showDialog();
+  bodySlot.querySelector('[data-action=close]').focus();
 }
 
 const commands = {
   open: () => openSelected(1),
   batch: () => openSelected(GAME.batchSize),
-  preview: showOptions,
-  sample: button => reveal.start({cards:[{player:example(button.dataset.tier)}],sample:true,pack:'normal'}),
-  'sample-batch': () => reveal.start(sampleBatch()),
+  'last-round': showLastRound,
+  'claim-level': collectLevelRewards,
   skip: () => reveal.finish(),
   'result-detail': () => {
     const result = reveal.pick();
-    if (result?.player) renderDetails(result.player,{sample:result.sample});
+    if (result?.player) renderDetails(result.player);
   },
   'batch-detail': button => {
     const result = reveal.pick(Number(button.dataset.index));
-    if (result?.player) renderDetails(result.player,{sample:result.sample});
+    if (result?.player) renderDetails(result.player);
   },
   'return-result': () => reveal.finish(),
   'lineup-detail': button => renderDetails(players.get(button.dataset.id),{onPitch:true}),
@@ -274,6 +291,9 @@ function bindControls() {
     if (event.target.id==='rarity-filter') {
       rarityFilter=event.target.value;
       renderCollection();
+    } else if (event.target.id==='pack-picker') {
+      pack=event.target.value;
+      renderStatus();
     } else if (event.target.id==='motion-setting') {
       const checked=event.target.checked;
       await update(save=>{save.reduceMotion=checked;return checked;});
@@ -287,7 +307,12 @@ function bindControls() {
     spotContext=null;
     if (spot) document.querySelector('[data-spot="'+spot+'"]')?.focus();
     else if (focusedBeforeDialog?.isConnected && !focusedBeforeDialog.disabled) focusedBeforeDialog.focus();
-    else actions('preview')[0].focus();
+    else get('pack-picker').focus();
+  });
+  dialog.addEventListener('cancel',event=>{
+    if (!reveal.animating) return;
+    event.preventDefault();
+    reveal.finish();
   });
   dialog.addEventListener('click',event=>{
     if (event.target!==dialog || dialog.dataset.mode==='show') return;
@@ -296,7 +321,7 @@ function bindControls() {
   });
   systemMotion.addEventListener('change',()=>{
     document.documentElement.classList.toggle('reduce-motion',reduceMotion());
-    if (reduceMotion() && dialog.open && reveal.animating) reveal.finish();
+    if (reduceMotion() && dialog.open && reveal.animating) reveal.simplify();
   });
   window.addEventListener('hashchange',()=>navigate(true));
   window.addEventListener('storage',event=>{
@@ -353,11 +378,12 @@ async function start() {
   try {
     const response=await fetch('./players.json',{cache:'no-cache'});
     if (!response.ok) throw new Error('无法读取 players.json。');
-    ({players,pools}=readPlayers(await response.json()));
+    players=readPlayers(await response.json());
+    pools=packPools(players.values());
     ({state}=await transact(save=>save.revision===0?true:null));
     for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML=icons[node.dataset.icon];
-    const wrapper=packWrapper(icons);
-    get('pack-graphic').innerHTML='<span class="pack-split pack-base">'+wrapper+'</span><span class="pack-split pack-cap">'+wrapper+'</span><span class="pack-seam"></span>';
+    get('pack-inventory').innerHTML=packEntries.map(([id,{name}])=>`<button type="button" data-pack="${id}"><span>${escapeHTML(name)}</span><strong>0</strong></button>`).join('');
+    get('pack-picker').innerHTML=[...new Set(packEntries.map(([,config])=>config.group))].map(group=>`<optgroup label="${escapeHTML(group)}">${packEntries.filter(([,config])=>config.group===group).map(([id,{name}])=>`<option value="${id}">${escapeHTML(name)}</option>`).join('')}</optgroup>`).join('');
     refresh();
     navigate();
     bindControls();

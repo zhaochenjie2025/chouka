@@ -1,5 +1,6 @@
-import { icons } from './art.js';
-import { ATTRIBUTES, GAME, POSITIONS, TIERS } from './rules.js';
+import { icons } from './art.js?v=3';
+import { ATTRIBUTES, GAME, POSITIONS, TIERS } from './rules.js?v=3';
+import { PACKS } from './packs.js?v=3';
 
 const entities = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, character => entities[character]);
@@ -10,7 +11,6 @@ const portraitPath = /^assets\/players\/[a-z0-9/_-]+\.(?:avif|webp|png|svg|jpe?g
 export function readPlayers(list) {
   if (!Array.isArray(list)) throw new Error('players.json 应包含一个球员数组。');
   const players = new Map();
-  const pools = Object.fromEntries(TIERS.map(tier=>[tier,[]]));
   for (const [index, player] of list.entries()) {
     const row = index + 1;
     if (!player || !identifier.test(player.id ?? '') || players.has(player.id) || !identifier.test(player.playerId ?? player.id)) {
@@ -22,6 +22,10 @@ export function readPlayers(list) {
         typeof player.fictional !== 'boolean' || typeof player.enabled !== 'boolean' ||
         !Object.hasOwn(POSITIONS,player.mainPosition) || !Array.isArray(positions) ||
         !positions.every(position=>Object.hasOwn(POSITIONS,position)) ||
+        (player.age!==undefined && (!Number.isInteger(player.age) || player.age<1)) ||
+        (player.preferredFoot!==undefined && !['left','right','both'].includes(player.preferredFoot)) ||
+        (player.careerStatus!==undefined && !['active','retired'].includes(player.careerStatus)) ||
+        (player.league!==undefined && (typeof player.league!=='string' || !player.league.trim())) ||
         !TIERS.includes(player.rarity) || !portraitPath.test(player.portrait ?? '') ||
         !Array.isArray(player.scores) || player.scores.length !== ATTRIBUTES.length ||
         !player.scores.every(score=>Number.isInteger(score) && score>=0 && score<=GAME.maxAttribute)) {
@@ -34,11 +38,11 @@ export function readPlayers(list) {
         ? player.rating : Math.round(player.scores.reduce((total,score)=>total+score,0)/ATTRIBUTES.length)
     };
     players.set(card.id,card);
-    if (card.enabled) pools[card.rarity].push(card);
   }
-  const missing = TIERS.filter(tier=>!pools[tier].length);
+  const available = new Set([...players.values()].filter(card=>card.enabled).map(card=>card.rarity));
+  const missing = TIERS.filter(tier=>!available.has(tier));
   if (missing.length) throw new Error('以下稀有度缺少启用的卡牌：'+missing.join('、'));
-  return {players,pools};
+  return players;
 }
 
 export function cardArt(player, locked = false, { eager = false } = {}) {
@@ -52,6 +56,7 @@ export function cardArt(player, locked = false, { eager = false } = {}) {
   </span>`;
 }
 
-export function packWrapper(icons) {
-  return `<span class="pack"><span class="seal seal-top"></span><span class="pack-emblem">${icons.ball}</span><strong class="pack-name" data-pack-name>普通包</strong><span class="pack-en" data-pack-en>STANDARD PACK</span><span class="pack-count">1 CARD</span><span class="seal seal-bottom"></span></span>`;
+export function packWrapper(icons,id) {
+  const {name,label,skin} = PACKS[id];
+  return `<span class="pack" data-pack-skin="${skin}"><span class="seal seal-top"></span><span class="pack-emblem">${icons.ball}</span><strong class="pack-name">${escapeHTML(name)}</strong><span class="pack-en">${escapeHTML(label)}</span><span class="pack-count">1 CARD</span><span class="seal seal-bottom"></span></span>`;
 }

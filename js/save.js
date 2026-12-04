@@ -1,7 +1,8 @@
-import { DEFAULT_FORMATION, FORMATIONS, GAME } from './rules.js';
+import { DEFAULT_FORMATION, FORMATIONS, GAME, TIERS } from './rules.js?v=3';
+import { PACKS } from './packs.js?v=3';
 
 export const SAVE_KEY = 'touchline-cards.save';
-const VERSION = 2;
+const VERSION = 3;
 const int = (value, fallback = 0, minimum = 0) => Number.isSafeInteger(value) && value >= minimum ? value : fallback;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const cardId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -9,13 +10,25 @@ const cardId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function freshSave(now = Date.now()) {
   return {
     version: VERSION, revision: 0, rewardAnchor: now,
-    inventory: { normal: GAME.initialStock, guaranteed: 0 }, level: 1, xp: 0,
+    inventory: { ...packCounts(), normal: GAME.initialStock }, level: 1, xp: 0, pendingLevelRewards: {}, lastRound: null,
     owned: {}, team: { formation: DEFAULT_FORMATION, slots: {} }, reduceMotion: false
   };
 }
 
+function packCounts(counts) {
+  return Object.fromEntries(Object.keys(PACKS).map(id=>[id,int(counts?.[id])]));
+}
+
+function readRound(round) {
+  if (!record(round) || !Object.hasOwn(PACKS,round.pack) || !Array.isArray(round.cards) ||
+      ![1,GAME.batchSize].includes(round.cards.length)) return null;
+  const cards = round.cards.filter(card=>record(card) && typeof card.id==='string' && cardId.test(card.id) && TIERS.includes(card.rarity))
+    .map(card=>({id:card.id,rarity:card.rarity,xp:int(card.xp),isNew:card.isNew===true}));
+  return cards.length===round.cards.length ? {pack:round.pack,levels:int(round.levels),cards} : null;
+}
+
 function migrate(saved) {
-  if (!record(saved) || ![1,VERSION].includes(saved.version)) throw new Error('存档格式无法读取，请保留当前浏览器数据。');
+  if (!record(saved) || ![1,2,VERSION].includes(saved.version)) throw new Error('存档格式无法读取，请保留当前浏览器数据。');
   if (saved.version === 1) {
     return {
       ...saved, version: VERSION, rewardAnchor: saved.rewardAnchor ?? saved.lastClaimAt,
@@ -40,7 +53,9 @@ export function readSave(storage = localStorage) {
   const owned = Object.fromEntries(Object.entries(record(saved.owned) ? saved.owned : {}).filter(([id,count]) => cardId.test(id) && int(count) > 0));
   return {
     version: VERSION, revision: int(saved.revision), rewardAnchor: int(saved.rewardAnchor,defaultSave.rewardAnchor,1),
-    inventory: {normal:int(saved.inventory?.normal),guaranteed:int(saved.inventory?.guaranteed)},
+    inventory: packCounts(saved.inventory),
+    pendingLevelRewards: Object.fromEntries(Object.entries(packCounts(saved.pendingLevelRewards)).filter(([,count])=>count>0)),
+    lastRound: readRound(saved.lastRound),
     level: int(saved.level,1,1), xp: int(saved.xp), owned, team:{formation,slots},reduceMotion: saved.reduceMotion===true
   };
 }

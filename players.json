@@ -22,6 +22,10 @@
     "rating": 91,
     "portrait": "assets/players/haaland.jpg",
     "portraitPosition": "50% 29%",
+    "age": 26,
+    "preferredFoot": "left",
+    "league": "英超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -50,6 +54,10 @@
     "rating": 89,
     "portrait": "assets/players/kevin.jpg",
     "portraitPosition": "50% 29%",
+    "age": 35,
+    "preferredFoot": "right",
+    "league": "英超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -79,6 +87,10 @@
     "rating": 90,
     "portrait": "assets/players/neymar.jpg",
     "portraitPosition": "50% 29%",
+    "age": 34,
+    "preferredFoot": "right",
+    "league": "巴甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -108,6 +120,10 @@
     "rating": 99,
     "portrait": "assets/players/messi.jpg",
     "portraitPosition": "50% 29%",
+    "age": 39,
+    "preferredFoot": "left",
+    "league": "美职联",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -136,6 +152,10 @@
     "rating": 92,
     "portrait": "assets/players/jude.jpg",
     "portraitPosition": "50% 29%",
+    "age": 23,
+    "preferredFoot": "right",
+    "league": "西甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -163,6 +183,10 @@
     "rating": 95,
     "portrait": "assets/players/ronaldo.jpg",
     "portraitPosition": "50% 29%",
+    "age": 41,
+    "preferredFoot": "right",
+    "league": "沙特联",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -188,6 +212,10 @@
     "rating": 80,
     "portrait": "assets/players/vandijk.jpg",
     "portraitPosition": "50% 29%",
+    "age": 35,
+    "preferredFoot": "right",
+    "league": "英超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -213,6 +241,10 @@
     "rating": 70,
     "portrait": "assets/players/terstegen.jpg",
     "portraitPosition": "50% 29%",
+    "age": 34,
+    "preferredFoot": "right",
+    "league": "西甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -240,6 +272,10 @@
     "rating": 62,
     "portrait": "assets/players/mori.svg",
     "portraitPosition": "50% 29%",
+    "age": 20,
+    "preferredFoot": "right",
+    "league": "J 联赛",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -265,6 +301,10 @@
     "rating": 61,
     "portrait": "assets/players/amara.svg",
     "portraitPosition": "50% 29%",
+    "age": 22,
+    "preferredFoot": "right",
+    "league": "塞内超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -293,6 +333,10 @@
     "rating": 79,
     "portrait": "assets/players/salah.jpg",
     "portraitPosition": "50% 29%",
+    "age": 34,
+    "preferredFoot": "left",
+    "league": "英超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -320,6 +364,10 @@
     "rating": 79,
     "portrait": "assets/players/kane.jpg",
     "portraitPosition": "50% 29%",
+    "age": 33,
+    "preferredFoot": "right",
+    "league": "德甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -349,6 +397,10 @@
     "rating": 80,
     "portrait": "assets/players/griezmann.jpg",
     "portraitPosition": "50% 29%",
+    "age": 35,
+    "preferredFoot": "left",
+    "league": "西甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -374,6 +426,10 @@
     "rating": 77,
     "portrait": "assets/players/lewandowski.jpg",
     "portraitPosition": "50% 29%",
+    "age": 38,
+    "preferredFoot": "right",
+    "league": "西甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -401,6 +457,10 @@
     "rating": 75,
     "portrait": "assets/players/varane.jpg",
     "portraitPosition": "50% 29%",
+    "age": 33,
+    "preferredFoot": "right",
+    "league": "意甲",
+    "careerStatus": "retired",
     "enabled": true
   },
   {
@@ -430,6 +490,10 @@
     "rating": 79,
     "portrait": "assets/players/trent.jpg",
     "portraitPosition": "50% 29%",
+    "age": 28,
+    "preferredFoot": "right",
+    "league": "西甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -455,6 +519,10 @@
     "rating": 56,
     "portrait": "assets/players/lu.svg",
     "portraitPosition": "50% 29%",
+    "age": 19,
+    "preferredFoot": "right",
+    "league": "中超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -483,6 +551,10 @@
     "rating": 69,
     "portrait": "assets/players/ines.svg",
     "portraitPosition": "50% 29%",
+    "age": 20,
+    "preferredFoot": "left",
+    "league": "西甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -510,6 +582,10 @@
     "rating": 62,
     "portrait": "assets/players/kofi.svg",
     "portraitPosition": "50% 29%",
+    "age": 22,
+    "preferredFoot": "right",
+    "league": "英超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -538,6 +614,10 @@
     "rating": 69,
     "portrait": "assets/players/ada.svg",
     "portraitPosition": "50% 29%",
+    "age": 21,
+    "preferredFoot": "right",
+    "league": "瑞典超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -565,6 +645,10 @@
     "rating": 69,
     "portrait": "assets/players/yuan.svg",
     "portraitPosition": "50% 29%",
+    "age": 20,
+    "preferredFoot": "left",
+    "league": "中超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -592,6 +676,10 @@
     "rating": 69,
     "portrait": "assets/players/samir.svg",
     "portraitPosition": "50% 29%",
+    "age": 21,
+    "preferredFoot": "right",
+    "league": "摩洛哥超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -620,6 +708,10 @@
     "rating": 69,
     "portrait": "assets/players/lola.svg",
     "portraitPosition": "50% 29%",
+    "age": 20,
+    "preferredFoot": "left",
+    "league": "巴甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -648,6 +740,10 @@
     "rating": 69,
     "portrait": "assets/players/toni.svg",
     "portraitPosition": "50% 29%",
+    "age": 23,
+    "preferredFoot": "right",
+    "league": "西甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -676,6 +772,10 @@
     "rating": 69,
     "portrait": "assets/players/mira.svg",
     "portraitPosition": "50% 29%",
+    "age": 22,
+    "preferredFoot": "right",
+    "league": "德甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -703,6 +803,10 @@
     "rating": 66,
     "portrait": "assets/players/milan.svg",
     "portraitPosition": "50% 29%",
+    "age": 32,
+    "preferredFoot": "right",
+    "league": "克罗地亚甲",
+    "careerStatus": "retired",
     "enabled": true
   },
   {
@@ -731,6 +835,10 @@
     "rating": 69,
     "portrait": "assets/players/joao.svg",
     "portraitPosition": "50% 29%",
+    "age": 24,
+    "preferredFoot": "left",
+    "league": "葡超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -758,6 +866,10 @@
     "rating": 62,
     "portrait": "assets/players/noura.svg",
     "portraitPosition": "50% 29%",
+    "age": 24,
+    "preferredFoot": "right",
+    "league": "埃及超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -786,6 +898,10 @@
     "rating": 69,
     "portrait": "assets/players/leo.svg",
     "portraitPosition": "50% 29%",
+    "age": 21,
+    "preferredFoot": "left",
+    "league": "英超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -814,6 +930,10 @@
     "rating": 69,
     "portrait": "assets/players/mar.svg",
     "portraitPosition": "50% 29%",
+    "age": 23,
+    "preferredFoot": "right",
+    "league": "西甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -839,6 +959,10 @@
     "rating": 56,
     "portrait": "assets/players/hana.svg",
     "portraitPosition": "50% 29%",
+    "age": 20,
+    "preferredFoot": "right",
+    "league": "K 联赛",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -864,6 +988,10 @@
     "rating": 62,
     "portrait": "assets/players/nils.svg",
     "portraitPosition": "50% 29%",
+    "age": 34,
+    "preferredFoot": "right",
+    "league": "挪超",
+    "careerStatus": "retired",
     "enabled": true
   },
   {
@@ -892,6 +1020,10 @@
     "rating": 74,
     "portrait": "assets/players/sora.svg",
     "portraitPosition": "50% 29%",
+    "age": 20,
+    "preferredFoot": "left",
+    "league": "J 联赛",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -920,6 +1052,10 @@
     "rating": 71,
     "portrait": "assets/players/paulo.svg",
     "portraitPosition": "50% 29%",
+    "age": 23,
+    "preferredFoot": "right",
+    "league": "巴甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -948,6 +1084,10 @@
     "rating": 74,
     "portrait": "assets/players/mariam.svg",
     "portraitPosition": "50% 29%",
+    "age": 24,
+    "preferredFoot": "right",
+    "league": "法甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -977,6 +1117,10 @@
     "rating": 74,
     "portrait": "assets/players/eva.svg",
     "portraitPosition": "50% 29%",
+    "age": 23,
+    "preferredFoot": "left",
+    "league": "英超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -1005,6 +1149,10 @@
     "rating": 74,
     "portrait": "assets/players/mateo.svg",
     "portraitPosition": "50% 29%",
+    "age": 24,
+    "preferredFoot": "right",
+    "league": "阿甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -1033,6 +1181,10 @@
     "rating": 74,
     "portrait": "assets/players/tess.svg",
     "portraitPosition": "50% 29%",
+    "age": 22,
+    "preferredFoot": "right",
+    "league": "荷甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -1060,6 +1212,10 @@
     "rating": 67,
     "portrait": "assets/players/ibrahim.svg",
     "portraitPosition": "50% 29%",
+    "age": 32,
+    "preferredFoot": "right",
+    "league": "法甲",
+    "careerStatus": "retired",
     "enabled": true
   },
   {
@@ -1088,6 +1244,10 @@
     "rating": 74,
     "portrait": "assets/players/yara.svg",
     "portraitPosition": "50% 29%",
+    "age": 23,
+    "preferredFoot": "left",
+    "league": "摩洛哥超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -1113,6 +1273,10 @@
     "rating": 66,
     "portrait": "assets/players/amina.svg",
     "portraitPosition": "50% 29%",
+    "age": 21,
+    "preferredFoot": "right",
+    "league": "法甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -1141,6 +1305,10 @@
     "rating": 79,
     "portrait": "assets/players/lin.svg",
     "portraitPosition": "50% 29%",
+    "age": 21,
+    "preferredFoot": "right",
+    "league": "中超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -1169,6 +1337,10 @@
     "rating": 82,
     "portrait": "assets/players/ren.svg",
     "portraitPosition": "50% 29%",
+    "age": 26,
+    "preferredFoot": "right",
+    "league": "中超",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -1197,6 +1369,10 @@
     "rating": 76,
     "portrait": "assets/players/clara.svg",
     "portraitPosition": "50% 29%",
+    "age": 23,
+    "preferredFoot": "left",
+    "league": "法甲",
+    "careerStatus": "active",
     "enabled": true
   },
   {
@@ -1226,6 +1402,10 @@
     "rating": 94,
     "portrait": "assets/players/mbappe.jpg",
     "portraitPosition": "50% 29%",
+    "age": 27,
+    "preferredFoot": "right",
+    "league": "西甲",
+    "careerStatus": "active",
     "enabled": true
   }
 ]

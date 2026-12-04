@@ -1,5 +1,5 @@
-import { cardArt, escapeHTML } from './cards.js';
-import { compatible, FORMATIONS, GAME, POSITIONS, power, validLineup } from './rules.js';
+import { cardArt, escapeHTML } from './cards.js?v=3';
+import { compatible, FORMATIONS, GAME, POSITIONS, power, validLineup } from './rules.js?v=3';
 
 const format = new Intl.NumberFormat('zh-CN');
 const tag = spot => spot.position+' · '+POSITIONS[spot.position];

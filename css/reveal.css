@@ -11,10 +11,10 @@
 .scene-head h2{font-size:clamp(1.35rem,3.5vw,2.45rem);line-height:1.08}
 .scene-controls{position:relative;z-index:10;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding-block:8px 0}
 .scene .scene-controls .secondary{min-height:40px}
-.scene-field,.scene-focus,.scene-slice,.scene-impact{position:absolute;inset:0;pointer-events:none}
+.scene-field,.scene-focus,.scene-lights,.scene-impact{position:absolute;inset:0;pointer-events:none}
 .scene-field{z-index:-3}
 .scene-focus{z-index:-2;opacity:0}
-.scene-slice{z-index:5;opacity:0}
+.scene-lights{z-index:-1;opacity:0;overflow:hidden}
 .scene-impact{z-index:2;opacity:0}
 .stadium .scene-field{background:linear-gradient(0deg,#071018ee,#10263189 57%,#061118ba),var(--stadium-photo) center 50%/cover}
 .stadium .scene-field::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 71%,color-mix(in srgb,var(--tier-rgb) 36%,transparent),transparent 54%),repeating-linear-gradient(0deg,#a3c3c113 0 1px,transparent 1px 5px)}
@@ -41,11 +41,14 @@
 .stadium .foil{background:linear-gradient(114deg,transparent 10%,#8bdfde78 29%,#ddfacbd9 34%,#d48ae061 39%,transparent 59%);mix-blend-mode:screen}
 .scene[data-rarity=SR] .scene-impact{animation:sr-lines calc(var(--flip-time) + var(--focus-time)) var(--focus-at) ease-out both}
 .stadium .scene[data-rarity=SR] .scene-impact{background:repeating-conic-gradient(from -8deg at 50% 51%,var(--tier-rgb) 0 1deg,transparent 1.2deg 16deg,var(--effect-alt) 16.2deg 17.15deg,transparent 17.6deg 32deg);mask-image:radial-gradient(ellipse,transparent 16%,#000 49%,transparent 78%)}
-.scene[data-rarity=SSR] .scene-slice{animation:panel-cut calc(var(--focus-time) + var(--flip-time) * .45) var(--focus-at) ease-in-out both;clip-path:polygon(0 76%,100% 14%,100% 45%,0 100%);isolation:isolate}
-.stadium .scene-slice{background:linear-gradient(163deg,#332320 0 20%,#fbbf7e 20.2% 20.8%,#985346 21% 50%,#ffcf91 50.1% 51%,#413c35 52%);box-shadow:inset 0 0 40px #9e5535}
-.burst-player{position:absolute;z-index:9;top:54%;left:50%;width:min(94%,328px);height:auto;pointer-events:none;opacity:0;
-  filter:drop-shadow(0 0 11px color-mix(in srgb,var(--tier-rgb) 75%,transparent));
-  animation:subject-burst var(--flip-time) var(--flip-at) cubic-bezier(.15,.64,.39,1) both}
+.scene:is([data-rarity=SR],[data-rarity=SSR],[data-rarity=UR]) .scene-lights{animation:field-lights calc(var(--focus-time) + var(--flip-time)) var(--focus-at) ease-out both}
+.scene-lights::before,.scene-lights::after{content:"";position:absolute;top:0;bottom:-4%;width:55%;background:linear-gradient(180deg,color-mix(in srgb,var(--tier-rgb) 72%,transparent),transparent 80%);clip-path:polygon(24% 0,33% 0,100% 82%,58% 100%);transform-origin:28% 0}
+.scene-lights::before{left:0}
+.scene-lights::after{right:0;scale:-1 1}
+.scene[data-rarity=SSR] .scene-lights::before,.scene[data-rarity=SSR] .scene-lights::after{animation:spot-converge var(--focus-time) var(--focus-at) ease-out both}
+.scene[data-rarity=UR] .scene-lights{inset:0;background:linear-gradient(#c7feb13b,transparent 54%),repeating-radial-gradient(ellipse at 50% 100%,transparent 0 10%,#d7fc5817 11% 12%,transparent 13% 25%);animation:field-walkout calc(var(--show-time) - var(--focus-at)) var(--focus-at) ease-out both}
+.walkout-portrait{position:absolute;z-index:-1;top:48%;left:50%;width:min(72vw,520px);height:min(66vh,530px);object-fit:cover;object-position:center 28%;opacity:0;pointer-events:none;mask-image:radial-gradient(ellipse,#000 22%,transparent 72%);animation:walkout-player calc(var(--flip-time) + 650ms) var(--flip-at) ease-out both}
+.scene[data-rarity=SR] .scene-front::after,.scene[data-rarity=SSR] .scene-front::after{content:"";position:absolute;inset:0;border:2px solid var(--tier-rgb);border-radius:6px;box-shadow:inset 0 0 14px var(--tier-rgb);opacity:0;pointer-events:none;animation:card-edge var(--flip-time) var(--flip-at) ease-out both}
 .scene[data-rarity=UR] .scene-focus{animation:spot-target calc(var(--show-time) - var(--focus-at)) var(--focus-at) ease-out both}
 .stadium .scene-focus{background:radial-gradient(ellipse 23% 48% at 50% 51%,#cade8e3b,transparent 72%),radial-gradient(ellipse 32% 61% at 50% 54%,transparent 24%,#050a10f7 86%);box-shadow:inset 0 0 135px #030509}
 .scene[data-rarity=UR] .scene-impact{animation:ur-impact var(--flip-time) var(--flip-at) cubic-bezier(.17,.59,.21,1) both}
@@ -71,11 +74,12 @@
 .batch-tile .art-bottom{display:none}
 .batch-name,.batch-tile.mystery b{padding-top:4px;font-size:.74rem;line-height:1.25;overflow-wrap:anywhere}
 .batch-name small{display:block;margin-top:2px;color:var(--muted);font-size:.8em}
-.batch-tile.mystery{background:repeating-linear-gradient(135deg,transparent 0 7px,var(--line) 8px,transparent 9px 16px)}
-.batch-mark{aspect-ratio:1.03;display:grid;place-items:center;color:var(--accent)}
-.batch-mark .icon{width:42%;height:auto}
 .batch-note{margin:10px 0 4px;color:var(--muted);font-size:.79rem}
-.quick .batch-tile{animation:quick-card .32s calc(var(--slot) * 38ms) ease-out both}
+.simple-scene{align-content:center;grid-template-rows:auto auto auto;gap:12px;min-height:0;background:var(--panel)}
+.simple-scene .scene-controls{align-items:center}
+.simple-scene .final-card{animation:quiet-reveal 140ms ease-out both;animation-duration:140ms!important}
+@keyframes quiet-reveal{from{opacity:.72}to{opacity:1}}
+.missing-card{align-content:center;justify-items:center}
 @keyframes wrapper-tension{from{transform:translate(-50%,-50%) rotate(-4deg)}to{transform:translate(calc(-50% + var(--direction) * -8px),-49%) rotate(calc(var(--direction) * -9deg)) scaleX(1.045)}}
 @keyframes wrapper-drop{from{transform:translate(calc(-50% + var(--direction) * -8px),-49%) rotate(calc(var(--direction) * -9deg)) scaleX(1.045)}to{transform:translate(calc(-50% + var(--direction) * -48px),30%) rotate(calc(var(--direction) * -22deg)) scale(.72);opacity:0}}
 @keyframes seal-tension{from{transform:translate(calc(-50% + var(--start-x,0px)),calc(-50% + var(--start-y,0px))) rotate(-4deg) skewX(var(--start-angle,0deg))}to{transform:translate(calc(-50% + var(--start-x,0px) * .65 + var(--direction) * 21px),calc(-54% + var(--start-y,0px) * .7)) rotate(calc(var(--direction) * 5deg)) skewX(calc(var(--direction) * 11deg))}}
@@ -88,11 +92,13 @@
 @keyframes front-turn{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
 @keyframes foil-pass{0%,36%{opacity:0;transform:translateX(-85%)}65%{opacity:.8}100%{opacity:0;transform:translateX(95%)}}
 @keyframes sr-lines{0%{opacity:0;transform:scale(.82)}43%{opacity:.67}100%{opacity:0;transform:scale(1.45)}}
-@keyframes panel-cut{0%{opacity:0;transform:translateX(-75%)}21%,54%{opacity:.93;transform:translateX(0)}100%{opacity:0;transform:translateX(90%)}}
-@keyframes subject-burst{0%,36%{opacity:0;transform:translate(-50%,-55%) scale(.44)}51%{opacity:1;transform:translate(-50%,-58%) scale(1.12) rotate(-3deg)}78%{opacity:1;transform:translate(-50%,-58%) scale(.97)}100%{opacity:0;transform:translate(-50%,-54%) scale(.67)}}
+@keyframes field-lights{0%{opacity:0}54%{opacity:.85}100%{opacity:.35}}
+@keyframes spot-converge{from{transform:rotate(-30deg)}to{transform:rotate(3deg)}}
+@keyframes field-walkout{0%{opacity:0}62%{opacity:.88}100%{opacity:.63}}
+@keyframes walkout-player{0%,12%{opacity:0;transform:translate(-50%,-48%) scale(.78)}56%{opacity:.54;transform:translate(-50%,-48%) scale(1)}100%{opacity:.13;transform:translate(-50%,-48%) scale(1.06)}}
+@keyframes card-edge{0%,35%{opacity:0;clip-path:inset(0 90% 0 0)}69%{opacity:.94;clip-path:inset(0)}100%{opacity:.18}}
 @keyframes spot-target{0%{opacity:0}36%,81%{opacity:1}100%{opacity:.48}}
 @keyframes ur-impact{0%,30%{opacity:0;transform:scale(.78) rotate(-4deg)}51%{opacity:.81}100%{opacity:0;transform:scale(1.31) rotate(4deg)}}
-@keyframes quick-card{from{opacity:0;transform:perspective(300px) rotateY(-35deg) translateY(7px)}to{opacity:1;transform:none}}
 @media(max-width:520px){
   .scene{height:min(570px,calc(100dvh - 22px));padding-top:16px}
   .scene[data-rarity=UR]{height:100%;grid-template-rows:auto minmax(0,370px) auto}

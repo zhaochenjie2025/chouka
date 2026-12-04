@@ -7,8 +7,8 @@
   <title>看台藏卡 · 夜场赛场</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/stadium.css">
-  <link rel="stylesheet" href="./css/site.css">
-  <link rel="stylesheet" href="./css/reveal.css">
+  <link rel="stylesheet" href="./css/site.css?v=3">
+  <link rel="stylesheet" href="./css/reveal.css?v=3">
 </head>
 <body class="stadium">
   <a class="skip-link" href="#main-content">跳到内容</a>
@@ -31,44 +31,45 @@
           <p class="section-tag"><span></span> MATCHDAY COLLECTION</p>
           <h1 id="opening-title">开包<span>时刻</span></h1>
           <p class="deck">撕开卡包，把球场上的名字收入图鉴。</p>
-          <div class="pack-options" role="group" aria-label="选择卡包类型">
-            <button type="button" data-pack="normal" aria-pressed="true">普通包</button>
-            <button type="button" data-pack="guaranteed" aria-pressed="false">SR 保底包</button>
+        </div>
+        <div class="status-block pack-inventory">
+          <p class="status-label"><span data-icon="layers"></span>卡包库存</p>
+          <div id="pack-inventory" class="inventory-list" role="group" aria-label="选择卡包"></div>
+        </div>
+        <div class="opening-center">
+          <label class="pack-picker">选择卡包 <select id="pack-picker"></select></label>
+          <div class="pack-stage">
+            <div class="field-orbit" aria-hidden="true"></div><div class="field-orbit orbit-inner" aria-hidden="true"></div>
+            <button type="button" class="pack-trigger" data-action="open" aria-label="点击或横拖封口撕开普通包" disabled><span id="pack-graphic" class="interactive-pack" aria-hidden="true"></span><small>横拖封口撕包</small></button>
           </div>
           <div class="action-group">
-            <button type="button" class="primary" data-action="open" disabled><span id="single-label">打开 1 个普通包</span><span data-icon="arrow"></span></button>
             <div class="action-pair">
-              <button type="button" class="secondary" data-action="preview"><span data-icon="sparkle"></span>预览特效</button>
+              <button type="button" class="primary" data-action="open" disabled><span id="single-label">打开 1 包</span><span data-icon="arrow"></span></button>
               <button type="button" class="secondary" data-action="batch" disabled>十连开包</button>
             </div>
             <p class="batch-info" id="stock-hint"></p>
+            <button type="button" class="text-button last-round" data-action="last-round" hidden>查看上轮结果 <span data-icon="arrow"></span></button>
           </div>
-        </div>
-        <div class="pack-stage">
-          <div class="field-orbit" aria-hidden="true"></div><div class="field-orbit orbit-inner" aria-hidden="true"></div>
-          <button type="button" class="pack-trigger" data-action="open" aria-label="点击或横拖封口撕开普通包" disabled><span id="pack-graphic" class="interactive-pack" aria-hidden="true"></span><small>横拖封口撕包</small></button>
         </div>
         <aside class="game-status" aria-label="收藏进度">
-          <div class="status-block inventory">
-            <p class="status-label"><span data-icon="layers"></span>卡包库存</p>
-            <div class="inventory-list"><p><strong id="stock-normal">30</strong><small>普通包</small></p><p><strong id="stock-guaranteed">0</strong><small>SR 保底包</small></p></div>
-          </div>
           <div class="status-block rewards">
             <p class="status-label"><span data-icon="clock"></span>免费领包</p>
             <p class="timer-value" id="clock">10:00</p>
             <p class="reward-help" id="reward-help">每 10 分钟可领取 20 包</p>
             <button type="button" class="text-button" id="claim" data-action="claim" hidden></button>
           </div>
-          <div class="status-block">
-            <p class="status-label"><span data-icon="trend"></span>等级进度</p>
+          <div class="status-block level-rewards">
+            <p class="status-label"><span data-icon="trend"></span>等级与奖励</p>
             <div class="xp-values"><b>LV.<span data-level>01</span></b><span id="xp">0 / 20 XP</span></div>
             <progress id="xp-bar" aria-label="等级经验进度" value="0" max="20"></progress>
+            <p class="level-pending" id="level-pending">待领取卡包 × 0</p>
+            <button type="button" class="text-button" data-action="claim-level" hidden>领取升级奖励</button>
           </div>
         </aside>
       </div>
     </section>
     <section class="page wrap odds-strip" id="opening-odds" aria-labelledby="odds-title" hidden>
-      <div><p class="section-tag">PACK ODDS</p><h2 id="odds-title">当前开包概率</h2></div>
+      <div><p class="section-tag">PACK ODDS</p><h2 id="odds-title">当前开包概率</h2><p id="theme-detail" class="theme-detail" hidden></p></div>
       <dl class="odds" id="odds"></dl>
     </section>
     <section class="page wrap album" id="collection" aria-labelledby="album-title" hidden>
@@ -100,6 +101,6 @@
   </dialog>
   <div class="sr-only" id="announce" role="status"></div>
   <p class="toast" id="toast" role="alert" hidden></p>
-  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./js/app.js?v=3"></script>
 </body>
 </html>
