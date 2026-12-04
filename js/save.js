@@ -1,9 +1,9 @@
-import { DEFAULT_FORMATION, FORMATIONS, GAME, grantLevelMilestones, TIERS } from './rules.js?v=6';
-import { PACKS } from './packs.js?v=6';
-import { DEFAULT_REVEAL_STYLE, REVEAL_STYLES } from './entrance.js?v=6';
+import { DEFAULT_FORMATION, FORMATIONS, GAME, grantLevelMilestones, TIERS, validLineup } from './rules.js?v=7';
+import { PACKS } from './packs.js?v=7';
+import { DEFAULT_REVEAL_STYLE, REVEAL_STYLES } from './clues.js?v=7';
 
 export const SAVE_KEY = 'touchline-cards.save';
-const VERSION = 5;
+const VERSION = 6;
 const int = (value, fallback = 0, minimum = 0) => Number.isSafeInteger(value) && value >= minimum ? value : fallback;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const cardId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -12,7 +12,7 @@ export function freshSave(now = Date.now()) {
   return {
     version: VERSION, revision: 0, rewardAnchor: now,
     inventory: { ...packCounts(), normal: GAME.initialStock }, level: 1, xp: 0, pendingLevelRewards: {}, levelMilestones:{},lastRound: null, lastTimedReward:null,
-    owned: {}, team: { formation: DEFAULT_FORMATION, slots: {} }, reduceMotion: false, revealStyle:DEFAULT_REVEAL_STYLE
+    owned: {}, team: { formation: DEFAULT_FORMATION, lineups:{} }, reduceMotion: false, revealStyle:DEFAULT_REVEAL_STYLE
   };
 }
 
@@ -37,7 +37,7 @@ function readTimedReward(reward) {
 }
 
 function migrate(saved) {
-  if (!record(saved) || ![1,2,3,4,VERSION].includes(saved.version)) throw new Error('存档格式无法读取，请保留当前浏览器数据。');
+  if (!record(saved) || ![1,2,3,4,5,VERSION].includes(saved.version)) throw new Error('存档格式无法读取，请保留当前浏览器数据。');
   if (saved.version === 1) {
     return {
       ...saved, version: VERSION, rewardAnchor: saved.rewardAnchor ?? saved.lastClaimAt,
@@ -49,18 +49,24 @@ function migrate(saved) {
   return saved;
 }
 
-function loadSave(storage) {
+function loadSave(storage,players) {
   const raw = storage.getItem(SAVE_KEY);
   if (raw === null) return {state:freshSave(),needsWrite:true};
   const stored=JSON.parse(raw);
   const saved = migrate(stored);
   const defaultSave = freshSave();
   const formation = Object.hasOwn(FORMATIONS,saved.team?.formation) ? saved.team.formation : DEFAULT_FORMATION;
-  const slots = Object.fromEntries(FORMATIONS[formation].flatMap(({id}) => {
-    const value = saved.team?.slots?.[id];
-    return typeof value === 'string' && cardId.test(value) ? [[id,value]] : [];
-  }));
   const owned = Object.fromEntries(Object.entries(record(saved.owned) ? saved.owned : {}).filter(([id,count]) => cardId.test(id) && int(count) > 0));
+  const storedLineups=record(saved.team?.lineups)?saved.team.lineups:{[formation]:saved.team?.slots};
+  const lineups={};
+  for (const [name,savedSlots] of Object.entries(storedLineups)) {
+    if (!Object.hasOwn(FORMATIONS,name) || !record(savedSlots)) continue;
+    const slots=Object.fromEntries(FORMATIONS[name].flatMap(({id})=>{
+      const value=savedSlots[id];
+      return typeof value==='string' && cardId.test(value) && Object.hasOwn(owned,value)?[[id,value]]:[];
+    }));
+    lineups[name]=players?validLineup({formation:name,slots},owned,players).slots:slots;
+  }
   const levelMilestones=Object.fromEntries(Object.entries(record(saved.levelMilestones)?saved.levelMilestones:{}).filter(([level,entry])=>
     /^\d+$/.test(level) && int(Number(level),0,1)>0 && record(entry) && Object.hasOwn(PACKS,entry.pack)
   ).map(([level,{pack,claimed}])=>[level,{pack,claimed:claimed===true}]));
@@ -71,20 +77,21 @@ function loadSave(storage) {
     levelMilestones,
     lastRound: readRound(saved.lastRound),
     lastTimedReward:readTimedReward(saved.lastTimedReward),
-    level: int(saved.level,1,1), xp: int(saved.xp), owned, team:{formation,slots},reduceMotion: saved.reduceMotion===true,
+    level: int(saved.level,1,1), xp: int(saved.xp), owned, team:{formation,lineups},reduceMotion: saved.reduceMotion===true,
     revealStyle:Object.hasOwn(REVEAL_STYLES,saved.revealStyle)?saved.revealStyle:DEFAULT_REVEAL_STYLE
   };
   const backfilled=grantLevelMilestones(state);
-  return {state,needsWrite:stored.version!==VERSION || backfilled.length>0};
+  return {state,needsWrite:stored.version!==VERSION || backfilled.length>0 ||
+    JSON.stringify(saved.team)!==JSON.stringify(state.team) || saved.revealStyle!==state.revealStyle};
 }
 
-export function readSave(storage=localStorage) {
-  return loadSave(storage).state;
+export function readSave(storage=localStorage,players) {
+  return loadSave(storage,players).state;
 }
 
-export async function transact(update) {
+export async function transact(update,players) {
   function apply() {
-    const {state:next,needsWrite}=loadSave(localStorage);
+    const {state:next,needsWrite}=loadSave(localStorage,players);
     const value = update(next);
     if (value !== null || needsWrite) {
       next.revision++;

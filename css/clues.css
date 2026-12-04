@@ -1,0 +1,46 @@
+.effect-settings{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px 9px;color:#c9d5dd;font-size:.76rem;font-weight:700}
+.effect-settings select,.preview-panel select{color:var(--ink);background:#13212b;border:1px solid #52616c;border-radius:3px;padding:5px 7px;font:inherit;min-height:36px}
+.effect-settings select:focus-visible,.preview-panel select:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.effect-settings .text-button{color:var(--accent);min-height:36px}
+.preview-panel{display:grid;gap:8px;justify-items:start;margin-top:12px}
+.preview-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.stadium .lineup-toolbar{align-items:flex-start}
+.stadium #formation-filters{gap:4px;max-width:680px}
+.stadium #formation-filters button{min-height:36px;padding-inline:9px}
+#game-dialog[data-mode=result]:has(.clue-scene){width:min(900px,calc(100% - 20px))}
+#game-dialog:has(.clue-scene)::backdrop{background:#050910f5}
+.clue-scene{--clue-fade:165ms;position:relative;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-items:center;text-align:center;height:min(615px,calc(100dvh - 34px));padding:clamp(18px,4vmin,32px) clamp(12px,4vmin,24px) clamp(15px,4vmin,26px);background:radial-gradient(ellipse 72% 76% at 50% 47%,#132630 0%,#0c1922 54%,#080f17 100%);overflow:hidden}
+.clue-scene[data-rarity=UR]{background:radial-gradient(ellipse 64% 71% at 50% 47%,#1a2e2c 0%,#0c1922 64%,#080f17 100%)}
+.clue-header{padding:0 33px}
+.clue-header .section-tag{justify-content:center}
+.clue-scene .scene-controls{align-self:end}
+.clue-body{min-height:0;animation:clue-in var(--clue-fade) ease-out both;transition:opacity var(--clue-fade) ease}
+.clue-out .clue-body{animation:clue-out var(--clue-fade) ease-in both}
+.clue-identity{display:grid;justify-items:center;gap:18px;padding:16px 8px}
+.clue-identity img{width:clamp(95px,25vmin,160px);max-height:clamp(85px,25vmin,155px);object-fit:contain;filter:drop-shadow(0 4px 20px #0007)}
+.clue-identity figcaption,.clue-result h2{font-size:clamp(1.5rem,4.3vmin,2.6rem);font-weight:850;line-height:1.22;overflow-wrap:anywhere}
+.clue-result{display:grid;justify-items:center;align-content:center;gap:9px}
+.clue-card-frame{position:relative;width:clamp(115px,min(44vw,34dvh),228px);max-width:100%;border-radius:6px;isolation:isolate}
+.clue-card-frame .card-art{aspect-ratio:3/4}
+.clue-card-frame::after{position:absolute;inset:0;border-radius:inherit;content:"";pointer-events:none}
+.clue-scene[data-rarity=SSR] .clue-card-frame::after{background:linear-gradient(115deg,transparent 34%,#fdebd954 48%,transparent 64%) 130% 0/285% 100%;animation:clue-foil .69s .12s ease-out both}
+.clue-scene[data-rarity=UR] .clue-card-frame{box-shadow:0 0 21px #d5ee5459,0 0 53px #cad74624;outline:1px solid #ccf66dc2}
+.clue-scene[data-rarity=UR] .clue-card-frame::after{box-shadow:inset 0 0 10px #e6fc776c;animation:clue-frame 1s ease-out both}
+.clue-scene[data-quiet]{--clue-fade:85ms}
+.clue-scene[data-quiet] .clue-body{animation-duration:85ms!important;transition-duration:85ms!important}
+.clue-scene[data-quiet] .clue-card-frame::after{animation:none}
+.clue-scene[data-quiet][data-rarity=SSR] .clue-card-frame::after{content:none}
+@keyframes clue-in{from{opacity:0}to{opacity:1}}
+@keyframes clue-out{from{opacity:1}to{opacity:0}}
+@keyframes clue-foil{0%{background-position:130% 0;opacity:0}28%{opacity:.58}100%{background-position:-25% 0;opacity:0}}
+@keyframes clue-frame{from{opacity:.16}to{opacity:1}}
+@media(max-width:520px){
+  .stadium .opening-center .action-group{min-height:105px}
+  .clue-scene{height:min(545px,calc(100dvh - 30px))}
+  .clue-result{gap:7px}
+}
+@media(max-height:450px){
+  .clue-card-frame{width:min(29dvh,130px)}
+  .clue-result{gap:4px}
+  .clue-result h2{font-size:1.12rem}
+}

@@ -1,4 +1,4 @@
-import { LEVEL_MILESTONE, matchesTheme, PACKS, TIMED_REWARD } from './packs.js?v=6';
+import { LEVEL_MILESTONE, matchesTheme, PACKS, TIMED_REWARD } from './packs.js?v=7';
 
 export const TIERS = ['N', 'R', 'SR', 'SSR', 'UR'];
 export const XP = { N: 1, R: 2, SR: 4, SSR: 10, UR: 25 };
@@ -227,26 +227,7 @@ export function validLineup(team, owned, players) {
   return { formation: team.formation, slots };
 }
 
-export function changeFormation(state, next, players) {
-  const previous = validLineup(state.team, state.owned, players);
-  const incoming = FORMATIONS[next];
-  const outgoing = FORMATIONS[previous.formation].filter(spot => previous.slots[spot.id]);
-  let combinations = new Map([[0,{score:0,slots:{}}]]);
-  for (const spot of outgoing) {
-    const card = players.get(previous.slots[spot.id]);
-    const updated = new Map(combinations);
-    for (const [mask, match] of combinations) {
-      incoming.forEach((target, index) => {
-        const bit = 1 << index;
-        if ((mask & bit) || !compatible(card, target.position)) return;
-        const score = match.score + 1000 + (spot.id === target.id ? 20 : 0) + (spot.position === target.position ? 4 : 0) + (card.mainPosition === target.position ? 1 : 0);
-        if ((updated.get(mask | bit)?.score ?? -1) >= score) return;
-        updated.set(mask | bit, { score, slots: {...match.slots,[target.id]:card.id} });
-      });
-    }
-    combinations = updated;
-  }
-  const best = [...combinations.values()].reduce((winner, entry) => entry.score > winner.score ? entry : winner);
-  state.team = { formation: next, slots: best.slots };
-  return outgoing.length - Object.keys(best.slots).length;
+export function activeLineup(state, players) {
+  const {formation,lineups}=state.team;
+  return validLineup({formation,slots:lineups[formation]??{}},state.owned,players);
 }

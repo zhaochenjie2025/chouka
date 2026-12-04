@@ -1,0 +1,14 @@
+export const REVEAL_STYLES = {classic:'经典版',clues:'线索揭晓版'};
+export const DEFAULT_REVEAL_STYLE = 'clues';
+
+const flags=new Set('NOR BEL BRA ARG ENG POR NED GER JPN SEN EGY FRA POL CHN ESP GHA SWE MAR CRO KOR'.split(' '));
+
+export function clueFor(player,phase) {
+  if (phase==='country') {
+    return {
+      label:player.country || '国籍资料暂无',
+      image:flags.has(player.countryCode)?'assets/flags/'+player.countryCode.toLowerCase()+'.png':null
+    };
+  }
+  return {label:player.club || '俱乐部资料暂无',image:player.club?player.clubBadge:null};
+}

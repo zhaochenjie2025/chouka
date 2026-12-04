@@ -1,5 +1,5 @@
-import { THEMES } from './themes.js?v=6';
-import { ageAt } from './profile.js?v=6';
+import { THEMES } from './themes.js?v=7';
+import { ageAt } from './profile.js?v=7';
 
 export const PACKS = {
   normal: {name:'普通包', label:'STANDARD PACK', skin:'normal', group:'普通包', weight:52},

@@ -1,11 +1,11 @@
-import { cardArt, escapeHTML } from './cards.js?v=6';
-import { compatible, FORMATIONS, GAME, POSITIONS, power, validLineup } from './rules.js?v=6';
+import { cardArt, escapeHTML } from './cards.js?v=7';
+import { activeLineup, compatible, FORMATIONS, GAME, POSITIONS, power } from './rules.js?v=7';
 
 const format = new Intl.NumberFormat('zh-CN');
 const tag = spot => spot.position+' · '+POSITIONS[spot.position];
 
 export function lineupChoices(state, spotId, players) {
-  const team = validLineup(state.team,state.owned,players);
+  const team = activeLineup(state,players);
   const spot = FORMATIONS[team.formation].find(item=>item.id===spotId);
   if (!spot) return null;
   const current = players.get(team.slots[spot.id]);
@@ -20,19 +20,18 @@ export function setLineupCard(state, spotId, id, players, expectedFormation) {
   const selection = lineupChoices(state,spotId,players);
   if (!selection) return null;
   if (id === null && selection.current) {
-    state.team = selection.team;
-    delete state.team.slots[spotId];
+    delete selection.team.slots[spotId];
+    state.team.lineups[expectedFormation]=selection.team.slots;
     return {name:selection.current.name,removed:true};
   }
   const card = selection.choices.find(player=>player.id===id);
   if (!card) return null;
-  state.team = selection.team;
-  state.team.slots[spotId] = card.id;
+  state.team.lineups[expectedFormation]={...selection.team.slots,[spotId]:card.id};
   return {name:card.name,removed:false};
 }
 
 export function renderPitch(state, players) {
-  const team = validLineup(state.team,state.owned,players);
+  const team = activeLineup(state,players);
   const cards = Object.values(team.slots).map(id=>players.get(id));
   const total = cards.reduce((sum,card)=>sum+power(card),0);
   document.getElementById('team-total').textContent = cards.length+' / '+GAME.teamSize+' · 总战力 '+format.format(total);

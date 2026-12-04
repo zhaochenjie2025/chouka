@@ -1,13 +1,14 @@
-import { icons } from './art.js?v=6';
-import { ATTRIBUTES, GAME, POSITIONS, TIERS } from './rules.js?v=6';
-import { PACKS } from './packs.js?v=6';
-import { ATTRIBUTE_FIELDS, FIELD_ATTRIBUTES, validBirthDate } from './profile.js?v=6';
+import { icons } from './art.js?v=7';
+import { ATTRIBUTES, GAME, POSITIONS, TIERS } from './rules.js?v=7';
+import { PACKS } from './packs.js?v=7';
+import { ATTRIBUTE_FIELDS, FIELD_ATTRIBUTES, validBirthDate } from './profile.js?v=7';
 
 const entities = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, character => entities[character]);
 export const pad = value => String(value).padStart(2,'0');
 const identifier = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const portraitPath = /^assets\/players\/[a-z0-9/_-]+\.(?:avif|webp|png|svg|jpe?g)$/i;
+const clubBadgePath = /^assets\/clubs\/[a-z0-9_-]+\.(?:avif|webp|png|svg|jpe?g)$/i;
 
 export function readPlayers(list) {
   if (!Array.isArray(list)) throw new Error('players.json 应包含一个球员数组。');
@@ -36,6 +37,8 @@ export function readPlayers(list) {
     const card = {
       ...player, number:row, otherPositions:positions, playerId:player.playerId ?? player.id,
       countryCode:player.countryCode??null,birthDate:player.birthDate??null,preferredFoot:player.preferredFoot??null,league:player.league??null,careerStatus:player.careerStatus??null,
+      club:typeof player.club==='string' && player.club.trim()?player.club.trim():null,
+      clubBadge:clubBadgePath.test(player.clubBadge??'')?player.clubBadge:null,
       portraitPosition:/^\d{1,3}% \d{1,3}%$/.test(player.portraitPosition ?? '') ? player.portraitPosition : '50% 30%',
       rating:Number.isInteger(player.rating) && player.rating>=0 && player.rating<=100
         ? player.rating : Math.round(player.scores.reduce((total,score)=>total+score,0)/ATTRIBUTES.length)

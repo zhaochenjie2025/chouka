@@ -25,6 +25,7 @@
     "birthDate": "2000-07-21",
     "preferredFoot": "left",
     "league": "英超",
+    "club": "曼彻斯特城",
     "careerStatus": "active",
     "enabled": true
   },
@@ -57,6 +58,7 @@
     "birthDate": "1991-06-28",
     "preferredFoot": "right",
     "league": "英超",
+    "club": "曼彻斯特城",
     "careerStatus": "active",
     "enabled": true
   },
@@ -90,6 +92,7 @@
     "birthDate": "1992-02-05",
     "preferredFoot": "right",
     "league": "巴甲",
+    "club": "桑托斯",
     "careerStatus": "active",
     "enabled": true
   },
@@ -123,6 +126,8 @@
     "birthDate": "1987-06-24",
     "preferredFoot": "left",
     "league": "美职联",
+    "club": "迈阿密国际",
+    "clubBadge": "assets/clubs/inter-miami.png",
     "careerStatus": "active",
     "enabled": true
   },
@@ -155,6 +160,8 @@
     "birthDate": "2003-06-29",
     "preferredFoot": "right",
     "league": "西甲",
+    "club": "皇家马德里",
+    "clubBadge": "assets/clubs/real-madrid.png",
     "careerStatus": "active",
     "enabled": true
   },
@@ -186,6 +193,8 @@
     "birthDate": "1985-02-05",
     "preferredFoot": "right",
     "league": "沙特联",
+    "club": "利雅得胜利",
+    "clubBadge": "assets/clubs/al-nassr.png",
     "careerStatus": "active",
     "enabled": true
   },
@@ -215,6 +224,7 @@
     "birthDate": "1991-07-08",
     "preferredFoot": "right",
     "league": "英超",
+    "club": "利物浦",
     "careerStatus": "active",
     "enabled": true
   },
@@ -244,6 +254,7 @@
     "birthDate": "1992-04-30",
     "preferredFoot": "right",
     "league": "西甲",
+    "club": "巴塞罗那",
     "careerStatus": "active",
     "enabled": true
   },
@@ -336,6 +347,7 @@
     "birthDate": "1992-06-15",
     "preferredFoot": "left",
     "league": "英超",
+    "club": "利物浦",
     "careerStatus": "active",
     "enabled": true
   },
@@ -367,6 +379,7 @@
     "birthDate": "1993-07-28",
     "preferredFoot": "right",
     "league": "德甲",
+    "club": "拜仁慕尼黑",
     "careerStatus": "active",
     "enabled": true
   },
@@ -400,6 +413,7 @@
     "birthDate": "1991-03-21",
     "preferredFoot": "left",
     "league": "西甲",
+    "club": "马德里竞技",
     "careerStatus": "active",
     "enabled": true
   },
@@ -429,6 +443,7 @@
     "birthDate": "1988-08-21",
     "preferredFoot": "right",
     "league": "西甲",
+    "club": "巴塞罗那",
     "careerStatus": "active",
     "enabled": true
   },
@@ -460,6 +475,7 @@
     "birthDate": "1993-04-25",
     "preferredFoot": "right",
     "league": "意甲",
+    "club": "科莫",
     "careerStatus": "retired",
     "enabled": true
   },
@@ -493,6 +509,8 @@
     "birthDate": "1998-10-07",
     "preferredFoot": "right",
     "league": "西甲",
+    "club": "皇家马德里",
+    "clubBadge": "assets/clubs/real-madrid.png",
     "careerStatus": "active",
     "enabled": true
   },
@@ -1405,6 +1423,8 @@
     "birthDate": "1998-12-20",
     "preferredFoot": "right",
     "league": "西甲",
+    "club": "皇家马德里",
+    "clubBadge": "assets/clubs/real-madrid.png",
     "careerStatus": "active",
     "enabled": true
   }

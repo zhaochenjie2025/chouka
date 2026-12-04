@@ -19,3 +19,5 @@
 - 马克-安德烈·特尔施特根 · Кирилл Венедиктов · [原图](https://commons.wikimedia.org/wiki/File:Marc-Andr%C3%A9_ter_Stegen_(cropped).jpg) · [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0)
 
 - [球场背景](https://images.unsplash.com/photo-1522778119026-d647f0596c20) · [Unsplash License](https://unsplash.com/license)
+
+线索揭晓所用国旗来自 [FlagCDN](https://flagcdn.com/)。俱乐部队徽来自 ESPN 的 [皇家马德里](https://a.espncdn.com/i/teamlogos/soccer/500/86.png)、[迈阿密国际](https://a.espncdn.com/i/teamlogos/soccer/500/20232.png) 和 [利雅得胜利](https://a.espncdn.com/i/teamlogos/soccer/500/817.png) 球队资料，队徽归各自权利方所有。

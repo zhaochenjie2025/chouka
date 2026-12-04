@@ -1,14 +1,14 @@
-import { icons, radar } from './art.js?v=6';
-import { cardArt, escapeHTML, packSealLayers, packWrapper, pad, readPlayers } from './cards.js?v=6';
-import { claimLevelRewards, claimReward, changeFormation, experienceNeeded, FORMATIONS, GAME, openPacks, packPools, pendingMilestones, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=6';
-import { LEVEL_MILESTONE, PACKS, PACKS_PER_BATCH, TIMED_REWARD } from './packs.js?v=6';
-import { SAVE_KEY, readSave, transact } from './save.js?v=6';
-import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js?v=6';
-import { createReveal } from './reveal.js?v=6';
-import { REVEAL_STYLES } from './entrance.js?v=6';
-import { sortCollection, sortOptions } from './album.js?v=6';
-import { ageAt } from './profile.js?v=6';
-import { renderTimedReward } from './timed-rewards.js?v=6';
+import { icons, radar } from './art.js?v=7';
+import { cardArt, escapeHTML, packSealLayers, packWrapper, pad, readPlayers } from './cards.js?v=7';
+import { claimLevelRewards, claimReward, experienceNeeded, FORMATIONS, GAME, openPacks, packPools, pendingMilestones, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=7';
+import { LEVEL_MILESTONE, PACKS, PACKS_PER_BATCH, TIMED_REWARD } from './packs.js?v=7';
+import { SAVE_KEY, readSave, transact } from './save.js?v=7';
+import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js?v=7';
+import { createReveal } from './reveal.js?v=7';
+import { REVEAL_STYLES } from './clues.js?v=7';
+import { sortCollection, sortOptions } from './album.js?v=7';
+import { ageAt } from './profile.js?v=7';
+import { renderTimedReward } from './timed-rewards.js?v=7';
 
 const get = id => document.getElementById(id);
 const actions = action => [...document.querySelectorAll('[data-action="'+action+'"]')];
@@ -174,7 +174,7 @@ async function update(mutation) {
   busy = true;
   renderRewards();
   try {
-    const result = await transact(mutation);
+    const result = await transact(mutation,players);
     state = result.state;
     refresh();
     return result.value;
@@ -347,9 +347,8 @@ function bindControls() {
       renderDetails(players.get(player));
     } else if (spot) {
       openLineup(spot);
-    } else if (formation && formation!==state.team.formation) {
-      const released = await update(save=>changeFormation(save,formation,players));
-      if (released>0) toast(released+' 名球员已回到候选列表');
+    } else if (Object.hasOwn(FORMATIONS,formation) && formation!==state.team.formation) {
+      await update(save=>{save.team.formation=formation;return true;});
     }
   });
   document.addEventListener('change',async event=>{
@@ -398,7 +397,7 @@ function bindControls() {
   window.addEventListener('storage',event=>{
     if (event.key!==SAVE_KEY || busy) return;
     try {
-      state=readSave();
+      state=readSave(localStorage,players);
       refresh();
     } catch (error) {
       toast('浏览器中的存档无法读取，请保留现有数据。');
@@ -473,7 +472,7 @@ async function start() {
     if (!response.ok) throw new Error('无法读取 players.json。');
     players=readPlayers(await response.json());
     updatePools(Date.now());
-    ({state}=await transact(()=>null));
+    ({state}=await transact(()=>null,players));
     for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML=icons[node.dataset.icon];
     get('sort-field').innerHTML=sortOptions([...players.values()]).map(([field,label])=>`<option value="${field}">${label}</option>`).join('');
     get('reveal-style').innerHTML=effectOptions;

@@ -1,6 +1,6 @@
-import { PACKS } from './packs.js?v=6';
-import { cardArt, escapeHTML, packSealLayers } from './cards.js?v=6';
-import { DEFAULT_REVEAL_STYLE, ENTRANCE_TIMING, entranceBackdrop, REVEAL_STYLES } from './entrance.js?v=6';
+import { PACKS } from './packs.js?v=7';
+import { cardArt, escapeHTML, packSealLayers } from './cards.js?v=7';
+import { clueFor, DEFAULT_REVEAL_STYLE, REVEAL_STYLES } from './clues.js?v=7';
 
 const timing = {
   N:[220,445,670,985,380,560], R:[240,480,725,1120,410,640],
@@ -46,15 +46,60 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
     scheduleNext(round.cards.length===1 ? 530 : 630);
   }
 
+  function playClues(card,phase='country') {
+    const player=card.player;
+    const final=phase==='card';
+    const short=reduceMotion();
+    const single=round.cards.length===1;
+    const ur=player.rarity==='UR';
+    const clue=final?null:clueFor(player,phase);
+    const headingText=heading();
+    const clueMarkup=clue?`<figure class="clue-identity">${clue.image?'<img src="'+escapeHTML(clue.image)+'" alt="">':''}
+      <figcaption>${escapeHTML(clue.label)}</figcaption></figure>`:'';
+    const resultMarkup=final?`<div class="clue-result">
+      <div class="clue-card-frame">${cardArt(player,false,{eager:true})}</div>
+      <h2 id="dialog-title">${nameOf(card)}</h2>${rarityChip(player.rarity)}
+    </div>`:'';
+    const skip='<button class="secondary" type="button" data-action="skip">跳过演出</button>';
+    const done=round.sample?'<button class="secondary" type="button" data-action="return-preview">返回预览</button>':
+      '<button class="secondary" type="button" data-action="close">完成</button>';
+    const controls=final&&single?'<button class="primary" type="button" data-action="result-detail">查看球员详情</button>'+done:skip;
+    bodySlot.innerHTML=`<section class="clue-scene" data-reveal-style="clues" data-rarity="${player.rarity}" data-clue="${phase}"${short?' data-quiet':''}>
+      <header class="clue-header"><p class="section-tag" id="scene-round-title">${headingText}</p></header>
+      <div class="clue-body">${clueMarkup}${resultMarkup}</div>
+      <div class="scene-controls">${controls}</div>
+    </section>`;
+    const scene=bodySlot.querySelector('.clue-scene');
+    scene.querySelector('.clue-identity img')?.addEventListener('error',event=>event.target.remove(),{once:true});
+    if (final&&single) round.finished=true;
+    showDialog(final&&single?'result':'show');
+    scene.querySelector('.scene-controls button').focus({preventScroll:true});
+    if (final) {
+      announce.textContent=headingText+'，'+player.name+'，'+player.rarity;
+      if (!single) scheduleNext(short?540:ur?1770:1280);
+      return;
+    }
+    announce.textContent=clue.label;
+    const hold=short?310:800;
+    const fade=short?85:165;
+    timer=setTimeout(()=>{
+      scene.classList.add('clue-out');
+      timer=setTimeout(()=>playClues(card,phase==='country'?'club':'card'),fade+(!short&&ur&&phase==='club'?260:0));
+    },hold);
+  }
+
   function play() {
     const card = round.cards[round.index];
+    if (round.style==='clues' && ['SSR','UR'].includes(card.player.rarity)) {
+      playClues(card);
+      return;
+    }
     if (reduceMotion()) {
       playSimple(card);
       return;
     }
     const player = card.player;
-    const entrance=round.style==='entrance';
-    const [tear,slide,focus,flip,turn,hold] = (entrance?ENTRANCE_TIMING:timing)[player.rarity];
+    const [tear,slide,focus,flip,turn,hold] = timing[player.rarity];
     const settle = flip+turn;
     const gesture = round.index===0 ? round.gesture : null;
     const times = {
@@ -69,7 +114,7 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
     bodySlot.innerHTML = `<section class="show scene" data-rarity="${player.rarity}" data-step="tension" data-reveal-style="${round.style}" data-tear-side="${direction===1?'left':'right'}" style="${timeStyles};--direction:${direction}${gestureStyles}">
       <div class="scene-field" aria-hidden="true"></div><div class="scene-focus" aria-hidden="true"></div>
       <div class="scene-lights" aria-hidden="true"></div><div class="scene-impact" aria-hidden="true"></div>
-      ${entrance?entranceBackdrop(player,escapeHTML):player.rarity==='UR'?'<img class="walkout-portrait" src="'+escapeHTML(player.portrait)+'" alt="">':''}
+      ${player.rarity==='UR'?'<img class="walkout-portrait" src="'+escapeHTML(player.portrait)+'" alt="">':''}
       <header class="scene-head"><p class="section-tag" id="scene-round-title">${heading()}</p><h2 id="dialog-title"></h2></header>
       <div class="scene-stage" aria-hidden="true">
         <div class="tear-light"></div><div class="scene-pack pack-split pack-base">${pack}</div><div class="scene-pack scene-seals">${packSealLayers(pack)}</div>
@@ -146,7 +191,13 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
 
   return {
     start,finish,
-    simplify() { if (round && !round.finished) { clearTimeout(timer); play(); } },
+    simplify() {
+      if (!round || round.finished) return;
+      clearTimeout(timer);
+      const phase=bodySlot.querySelector('[data-clue]')?.dataset.clue;
+      if (phase) playClues(round.cards[round.index],phase);
+      else play();
+    },
     pick(index=0) { return round?.cards[index]; },
     get active() { return round!==null; },
     get animating() { return Boolean(round && !round.finished); },
