@@ -6,6 +6,7 @@
 
 在本文件所在的目录打开终端，任选一个已有的工具启动静态服务器。
 
+
 ```sh
 # Python 3
 python -m http.server 8080 --bind 127.0.0.1
