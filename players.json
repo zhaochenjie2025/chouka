@@ -1,0 +1,1231 @@
+[
+  {
+    "id": "haaland",
+    "playerId": "haaland",
+    "name": "埃尔林·哈兰德",
+    "latin": "Erling Haaland",
+    "fictional": false,
+    "country": "挪威",
+    "countryCode": "NOR",
+    "mainPosition": "ST",
+    "otherPositions": [],
+    "rarity": "SR",
+    "description": "擅长捕捉禁区里的机会，高速冲刺和强壮的身体让他的反越位跑动极具威胁。",
+    "scores": [
+      91,
+      97,
+      69,
+      80,
+      43,
+      95
+    ],
+    "rating": 91,
+    "portrait": "assets/players/haaland.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "kevin",
+    "playerId": "kevin",
+    "name": "凯文·德布劳内",
+    "latin": "Kevin De Bruyne",
+    "fictional": false,
+    "country": "比利时",
+    "countryCode": "BEL",
+    "mainPosition": "CM",
+    "otherPositions": [
+      "AM",
+      "RM"
+    ],
+    "rarity": "R",
+    "description": "习惯从肋部送出穿透防线的传球，也能在禁区外用双脚完成远射。",
+    "scores": [
+      76,
+      88,
+      97,
+      87,
+      65,
+      76
+    ],
+    "rating": 89,
+    "portrait": "assets/players/kevin.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "neymar",
+    "playerId": "neymar",
+    "name": "内马尔",
+    "latin": "Neymar Jr.",
+    "fictional": false,
+    "country": "巴西",
+    "countryCode": "BRA",
+    "mainPosition": "LW",
+    "otherPositions": [
+      "AM",
+      "LM",
+      "RW"
+    ],
+    "rarity": "SR",
+    "description": "擅长在狭小空间用节奏变化和盘带摆脱防守，既能创造机会，也能亲自完成进攻。",
+    "scores": [
+      90,
+      87,
+      86,
+      97,
+      40,
+      65
+    ],
+    "rating": 90,
+    "portrait": "assets/players/neymar.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "messi",
+    "playerId": "messi",
+    "name": "里奥·梅西",
+    "latin": "Lionel Messi",
+    "fictional": false,
+    "country": "阿根廷",
+    "countryCode": "ARG",
+    "mainPosition": "RW",
+    "otherPositions": [
+      "AM",
+      "ST",
+      "RM"
+    ],
+    "rarity": "UR",
+    "description": "以贴脚盘带、左脚终结和穿透式传球著称，既能从右路切入，也能回撤组织进攻。",
+    "scores": [
+      90,
+      98,
+      97,
+      99,
+      45,
+      70
+    ],
+    "rating": 99,
+    "portrait": "assets/players/messi.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "jude",
+    "playerId": "jude",
+    "name": "祖德·贝林厄姆",
+    "latin": "Jude Bellingham",
+    "fictional": false,
+    "country": "英格兰",
+    "countryCode": "ENG",
+    "mainPosition": "CM",
+    "otherPositions": [
+      "AM",
+      "DM"
+    ],
+    "rarity": "SR",
+    "description": "兼具持球推进和后插上能力，能在攻防转换中衔接中后场，也经常跑入禁区完成终结。",
+    "scores": [
+      87,
+      88,
+      89,
+      92,
+      82,
+      89
+    ],
+    "rating": 92,
+    "portrait": "assets/players/jude.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "ronaldo",
+    "playerId": "ronaldo",
+    "name": "克里斯蒂亚诺·罗纳尔多",
+    "latin": "Cristiano Ronaldo",
+    "fictional": false,
+    "country": "葡萄牙",
+    "countryCode": "POR",
+    "mainPosition": "ST",
+    "otherPositions": [
+      "LW"
+    ],
+    "rarity": "SSR",
+    "description": "无球跑位、头球和禁区内的终结是他的强项，能通过抢占第一落点改变比赛。",
+    "scores": [
+      90,
+      97,
+      82,
+      89,
+      41,
+      93
+    ],
+    "rating": 95,
+    "portrait": "assets/players/ronaldo.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "vandijk",
+    "playerId": "vandijk",
+    "name": "维吉尔·范戴克",
+    "latin": "Virgil van Dijk",
+    "fictional": false,
+    "country": "荷兰",
+    "countryCode": "NED",
+    "mainPosition": "CB",
+    "otherPositions": [],
+    "rarity": "SR",
+    "description": "处理身后球时沉稳，空中争顶和长距离转移是他的强项。",
+    "scores": [
+      81,
+      61,
+      77,
+      74,
+      95,
+      93
+    ],
+    "rating": 80,
+    "portrait": "assets/players/vandijk.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "terstegen",
+    "playerId": "terstegen",
+    "name": "马克-安德烈·特尔施特根",
+    "latin": "Marc-André ter Stegen",
+    "fictional": false,
+    "country": "德国",
+    "countryCode": "GER",
+    "mainPosition": "GK",
+    "otherPositions": [],
+    "rarity": "SR",
+    "description": "擅长用脚下传球破解高位逼抢，近距离反应和选位也是强项。",
+    "scores": [
+      66,
+      35,
+      84,
+      61,
+      94,
+      82
+    ],
+    "rating": 70,
+    "portrait": "assets/players/terstegen.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "mori",
+    "playerId": "mori",
+    "name": "森川凛",
+    "latin": "Rin Morikawa",
+    "fictional": true,
+    "country": "日本",
+    "countryCode": "JPN",
+    "mainPosition": "CB",
+    "otherPositions": [
+      "RB"
+    ],
+    "rarity": "N",
+    "description": "上抢前会先确认身后的队友，喜欢从侧面封住对手传球路线。",
+    "scores": [
+      66,
+      34,
+      64,
+      58,
+      79,
+      71
+    ],
+    "rating": 62,
+    "portrait": "assets/players/mori.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "amara",
+    "playerId": "amara",
+    "name": "阿玛拉·迪亚洛",
+    "latin": "Amara Diallo",
+    "fictional": true,
+    "country": "塞内加尔",
+    "countryCode": "SEN",
+    "mainPosition": "GK",
+    "otherPositions": [],
+    "rarity": "R",
+    "description": "扑救前有两次小跳的习惯，接下高球后会立即观察反击机会。",
+    "scores": [
+      63,
+      22,
+      72,
+      53,
+      85,
+      73
+    ],
+    "rating": 61,
+    "portrait": "assets/players/amara.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "salah",
+    "playerId": "salah",
+    "name": "穆罕默德·萨拉赫",
+    "latin": "Mohamed Salah",
+    "fictional": false,
+    "country": "埃及",
+    "countryCode": "EGY",
+    "mainPosition": "RW",
+    "otherPositions": [
+      "ST",
+      "RM"
+    ],
+    "rarity": "R",
+    "description": "习惯从右侧内切，以贴地左脚射门和快速反击威胁球门。",
+    "scores": [
+      93,
+      88,
+      81,
+      91,
+      48,
+      74
+    ],
+    "rating": 79,
+    "portrait": "assets/players/salah.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "kane",
+    "playerId": "kane",
+    "name": "哈里·凯恩",
+    "latin": "Harry Kane",
+    "fictional": false,
+    "country": "英格兰",
+    "countryCode": "ENG",
+    "mainPosition": "ST",
+    "otherPositions": [
+      "AM"
+    ],
+    "rarity": "SR",
+    "description": "擅长在中锋位置回撤接应，再通过直塞或大范围传球策动进攻。",
+    "scores": [
+      77,
+      95,
+      87,
+      82,
+      49,
+      84
+    ],
+    "rating": 79,
+    "portrait": "assets/players/kane.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "griezmann",
+    "playerId": "griezmann",
+    "name": "安托万·格列兹曼",
+    "latin": "Antoine Griezmann",
+    "fictional": false,
+    "country": "法国",
+    "countryCode": "FRA",
+    "mainPosition": "AM",
+    "otherPositions": [
+      "ST",
+      "RW",
+      "RM"
+    ],
+    "rarity": "R",
+    "description": "善于在锋线与中场之间接应，能够在反抢后迅速找到向前的传球线路。",
+    "scores": [
+      83,
+      86,
+      87,
+      87,
+      63,
+      74
+    ],
+    "rating": 80,
+    "portrait": "assets/players/griezmann.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "lewandowski",
+    "playerId": "lewandowski",
+    "name": "罗伯特·莱万多夫斯基",
+    "latin": "Robert Lewandowski",
+    "fictional": false,
+    "country": "波兰",
+    "countryCode": "POL",
+    "mainPosition": "ST",
+    "otherPositions": [],
+    "rarity": "R",
+    "description": "依靠禁区里的跑位、背身护球和双脚终结构成持续威胁。",
+    "scores": [
+      77,
+      93,
+      77,
+      85,
+      45,
+      85
+    ],
+    "rating": 77,
+    "portrait": "assets/players/lewandowski.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "varane",
+    "playerId": "varane",
+    "name": "拉斐尔·瓦拉内",
+    "latin": "Raphaël Varane",
+    "fictional": false,
+    "country": "法国",
+    "countryCode": "FRA",
+    "mainPosition": "CB",
+    "otherPositions": [
+      "RB"
+    ],
+    "rarity": "R",
+    "description": "擅长利用启动速度回追，常在搭档上抢时保护身后的纵深。",
+    "scores": [
+      83,
+      51,
+      69,
+      70,
+      90,
+      85
+    ],
+    "rating": 75,
+    "portrait": "assets/players/varane.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "trent",
+    "playerId": "trent",
+    "name": "特伦特·亚历山大-阿诺德",
+    "latin": "Trent Alexander-Arnold",
+    "fictional": false,
+    "country": "英格兰",
+    "countryCode": "ENG",
+    "mainPosition": "RB",
+    "otherPositions": [
+      "RWB",
+      "RM",
+      "CM"
+    ],
+    "rarity": "R",
+    "description": "右脚传中和长传精确，经常在边路与中场之间切换接球位置。",
+    "scores": [
+      80,
+      71,
+      91,
+      82,
+      75,
+      72
+    ],
+    "rating": 79,
+    "portrait": "assets/players/trent.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "lu",
+    "playerId": "lu",
+    "name": "陆星野",
+    "latin": "Lu Xingye",
+    "fictional": true,
+    "country": "中国",
+    "countryCode": "CHN",
+    "mainPosition": "GK",
+    "otherPositions": [],
+    "rarity": "N",
+    "description": "脚下出球简洁，喜欢把球送到靠边的空当。",
+    "scores": [
+      58,
+      17,
+      67,
+      48,
+      80,
+      68
+    ],
+    "rating": 56,
+    "portrait": "assets/players/lu.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "ines",
+    "playerId": "ines",
+    "name": "伊内斯·里韦拉",
+    "latin": "Inés Rivera",
+    "fictional": true,
+    "country": "西班牙",
+    "countryCode": "ESP",
+    "mainPosition": "LB",
+    "otherPositions": [
+      "LWB",
+      "LM"
+    ],
+    "rarity": "N",
+    "description": "交叉换位灵活，擅长从边线切入接应。",
+    "scores": [
+      77,
+      63,
+      77,
+      75,
+      61,
+      61
+    ],
+    "rating": 69,
+    "portrait": "assets/players/ines.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "kofi",
+    "playerId": "kofi",
+    "name": "科菲·门萨",
+    "latin": "Kofi Mensah",
+    "fictional": true,
+    "country": "加纳",
+    "countryCode": "GHA",
+    "mainPosition": "CB",
+    "otherPositions": [
+      "DM"
+    ],
+    "rarity": "N",
+    "description": "常提前挺身截断直塞，也能在后腰位置保护中路。",
+    "scores": [
+      66,
+      34,
+      64,
+      58,
+      79,
+      71
+    ],
+    "rating": 62,
+    "portrait": "assets/players/kofi.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "ada",
+    "playerId": "ada",
+    "name": "阿达·林德",
+    "latin": "Ada Lind",
+    "fictional": true,
+    "country": "瑞典",
+    "countryCode": "SWE",
+    "mainPosition": "RB",
+    "otherPositions": [
+      "RWB",
+      "RM"
+    ],
+    "rarity": "N",
+    "description": "会观察边锋拿球时的脚型，再决定套边还是内收。",
+    "scores": [
+      77,
+      63,
+      77,
+      75,
+      61,
+      61
+    ],
+    "rating": 69,
+    "portrait": "assets/players/ada.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "yuan",
+    "playerId": "yuan",
+    "name": "袁晓辰",
+    "latin": "Yuan Xiaochen",
+    "fictional": true,
+    "country": "中国",
+    "countryCode": "CHN",
+    "mainPosition": "DM",
+    "otherPositions": [
+      "CM"
+    ],
+    "rarity": "N",
+    "description": "出球时总会先抬头，喜欢用接应和短传控制比赛节奏。",
+    "scores": [
+      66,
+      53,
+      82,
+      68,
+      75,
+      72
+    ],
+    "rating": 69,
+    "portrait": "assets/players/yuan.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "samir",
+    "playerId": "samir",
+    "name": "萨米尔·贝纳利",
+    "latin": "Samir Benali",
+    "fictional": true,
+    "country": "摩洛哥",
+    "countryCode": "MAR",
+    "mainPosition": "CM",
+    "otherPositions": [
+      "AM"
+    ],
+    "rarity": "N",
+    "description": "擅长转身摆脱第一道防线，习惯和前锋做撞墙配合。",
+    "scores": [
+      77,
+      63,
+      77,
+      75,
+      61,
+      61
+    ],
+    "rating": 69,
+    "portrait": "assets/players/samir.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "lola",
+    "playerId": "lola",
+    "name": "洛拉·西尔瓦",
+    "latin": "Lola Silva",
+    "fictional": true,
+    "country": "巴西",
+    "countryCode": "BRA",
+    "mainPosition": "AM",
+    "otherPositions": [
+      "CM",
+      "RW"
+    ],
+    "rarity": "N",
+    "description": "常在禁区弧顶寻找配合机会，擅长斜向直塞。",
+    "scores": [
+      77,
+      63,
+      77,
+      75,
+      61,
+      61
+    ],
+    "rating": 69,
+    "portrait": "assets/players/lola.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "toni",
+    "playerId": "toni",
+    "name": "托尼·佩雷斯",
+    "latin": "Toni Pérez",
+    "fictional": true,
+    "country": "西班牙",
+    "countryCode": "ESP",
+    "mainPosition": "LW",
+    "otherPositions": [
+      "LM",
+      "ST"
+    ],
+    "rarity": "N",
+    "description": "习惯沿弱侧慢跑，等队友传球时突然加速切进禁区。",
+    "scores": [
+      77,
+      63,
+      77,
+      75,
+      61,
+      61
+    ],
+    "rating": 69,
+    "portrait": "assets/players/toni.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "mira",
+    "playerId": "mira",
+    "name": "米拉·施塔尔",
+    "latin": "Mira Stahl",
+    "fictional": true,
+    "country": "德国",
+    "countryCode": "GER",
+    "mainPosition": "RW",
+    "otherPositions": [
+      "RM",
+      "RWB"
+    ],
+    "rarity": "N",
+    "description": "擅长停球后立即传中，也会从右侧回撤协防。",
+    "scores": [
+      77,
+      63,
+      77,
+      75,
+      61,
+      61
+    ],
+    "rating": 69,
+    "portrait": "assets/players/mira.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "milan",
+    "playerId": "milan",
+    "name": "米兰·科瓦奇",
+    "latin": "Milan Kovač",
+    "fictional": true,
+    "country": "克罗地亚",
+    "countryCode": "CRO",
+    "mainPosition": "ST",
+    "otherPositions": [
+      "AM"
+    ],
+    "rarity": "N",
+    "description": "乐于背身接应，能把长传稳稳做给后插上的队友。",
+    "scores": [
+      81,
+      78,
+      67,
+      74,
+      32,
+      65
+    ],
+    "rating": 66,
+    "portrait": "assets/players/milan.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "joao",
+    "playerId": "joao",
+    "name": "若昂·科斯塔",
+    "latin": "João Costa",
+    "fictional": true,
+    "country": "葡萄牙",
+    "countryCode": "POR",
+    "mainPosition": "LB",
+    "otherPositions": [
+      "RB",
+      "LWB"
+    ],
+    "rarity": "N",
+    "description": "两侧都能出场，面对冲刺会先延缓对手下底。",
+    "scores": [
+      77,
+      63,
+      77,
+      75,
+      61,
+      61
+    ],
+    "rating": 69,
+    "portrait": "assets/players/joao.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "noura",
+    "playerId": "noura",
+    "name": "努拉·法拉赫",
+    "latin": "Noura Farah",
+    "fictional": true,
+    "country": "埃及",
+    "countryCode": "EGY",
+    "mainPosition": "CB",
+    "otherPositions": [
+      "LB"
+    ],
+    "rarity": "N",
+    "description": "判断传中落点很快，解围后会主动压上阵线。",
+    "scores": [
+      66,
+      34,
+      64,
+      58,
+      79,
+      71
+    ],
+    "rating": 62,
+    "portrait": "assets/players/noura.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "leo",
+    "playerId": "leo",
+    "name": "莱奥·格兰特",
+    "latin": "Leo Grant",
+    "fictional": true,
+    "country": "英格兰",
+    "countryCode": "ENG",
+    "mainPosition": "LM",
+    "otherPositions": [
+      "LW",
+      "CM"
+    ],
+    "rarity": "N",
+    "description": "最喜欢贴边接球，先用变速拉开距离再抬头传球。",
+    "scores": [
+      77,
+      63,
+      77,
+      75,
+      61,
+      61
+    ],
+    "rating": 69,
+    "portrait": "assets/players/leo.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "mar",
+    "playerId": "mar",
+    "name": "马尔·费雷尔",
+    "latin": "Mar Ferrer",
+    "fictional": true,
+    "country": "西班牙",
+    "countryCode": "ESP",
+    "mainPosition": "RM",
+    "otherPositions": [
+      "RW",
+      "CM"
+    ],
+    "rarity": "N",
+    "description": "靠控球和走位维持球队宽度，无球时及时补中路。",
+    "scores": [
+      77,
+      63,
+      77,
+      75,
+      61,
+      61
+    ],
+    "rating": 69,
+    "portrait": "assets/players/mar.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "hana",
+    "playerId": "hana",
+    "name": "韩娜·朴",
+    "latin": "Hana Park",
+    "fictional": true,
+    "country": "韩国",
+    "countryCode": "KOR",
+    "mainPosition": "GK",
+    "otherPositions": [],
+    "rarity": "N",
+    "description": "扑点前会观察助跑节奏，高球时敢于提前出击。",
+    "scores": [
+      58,
+      17,
+      67,
+      48,
+      80,
+      68
+    ],
+    "rating": 56,
+    "portrait": "assets/players/hana.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "nils",
+    "playerId": "nils",
+    "name": "尼尔斯·贝格",
+    "latin": "Nils Berg",
+    "fictional": true,
+    "country": "挪威",
+    "countryCode": "NOR",
+    "mainPosition": "CB",
+    "otherPositions": [],
+    "rarity": "N",
+    "description": "习惯与搭档错开半步站位，擅长近门柱区域的争顶。",
+    "scores": [
+      66,
+      34,
+      64,
+      58,
+      79,
+      71
+    ],
+    "rating": 62,
+    "portrait": "assets/players/nils.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "sora",
+    "playerId": "sora",
+    "name": "高桥空",
+    "latin": "Sora Takahashi",
+    "fictional": true,
+    "country": "日本",
+    "countryCode": "JPN",
+    "mainPosition": "RM",
+    "otherPositions": [
+      "RW",
+      "AM"
+    ],
+    "rarity": "R",
+    "description": "从边路带入中路后喜欢挑传，擅长在压力下做小范围配合。",
+    "scores": [
+      82,
+      68,
+      82,
+      80,
+      66,
+      66
+    ],
+    "rating": 74,
+    "portrait": "assets/players/sora.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "paulo",
+    "playerId": "paulo",
+    "name": "保罗·利马",
+    "latin": "Paulo Lima",
+    "fictional": true,
+    "country": "巴西",
+    "countryCode": "BRA",
+    "mainPosition": "ST",
+    "otherPositions": [
+      "LW",
+      "RW"
+    ],
+    "rarity": "R",
+    "description": "会在中卫盲侧停顿后启动，善于接直传打远角。",
+    "scores": [
+      86,
+      83,
+      72,
+      79,
+      37,
+      70
+    ],
+    "rating": 71,
+    "portrait": "assets/players/paulo.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "mariam",
+    "playerId": "mariam",
+    "name": "玛丽亚姆·苏",
+    "latin": "Mariam Sow",
+    "fictional": true,
+    "country": "塞内加尔",
+    "countryCode": "SEN",
+    "mainPosition": "DM",
+    "otherPositions": [
+      "CM",
+      "CB"
+    ],
+    "rarity": "R",
+    "description": "争抢第二落点积极，常用第一脚传球发起反击。",
+    "scores": [
+      71,
+      58,
+      87,
+      73,
+      80,
+      77
+    ],
+    "rating": 74,
+    "portrait": "assets/players/mariam.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "eva",
+    "playerId": "eva",
+    "name": "伊娃·芬奇",
+    "latin": "Eva Finch",
+    "fictional": true,
+    "country": "英格兰",
+    "countryCode": "ENG",
+    "mainPosition": "LW",
+    "otherPositions": [
+      "LM",
+      "LB",
+      "LWB"
+    ],
+    "rarity": "R",
+    "description": "左路防守和持球推进都很积极，能跨越不同阵型接应。",
+    "scores": [
+      82,
+      68,
+      82,
+      80,
+      66,
+      66
+    ],
+    "rating": 74,
+    "portrait": "assets/players/eva.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "mateo",
+    "playerId": "mateo",
+    "name": "马特奥·鲁伊斯",
+    "latin": "Mateo Ruiz",
+    "fictional": true,
+    "country": "阿根廷",
+    "countryCode": "ARG",
+    "mainPosition": "CM",
+    "otherPositions": [
+      "AM",
+      "DM"
+    ],
+    "rarity": "R",
+    "description": "擅长把慢节奏突然提速，喜欢用反方向传球调开防线。",
+    "scores": [
+      82,
+      68,
+      82,
+      80,
+      66,
+      66
+    ],
+    "rating": 74,
+    "portrait": "assets/players/mateo.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "tess",
+    "playerId": "tess",
+    "name": "泰丝·德弗里斯",
+    "latin": "Tess de Vries",
+    "fictional": true,
+    "country": "荷兰",
+    "countryCode": "NED",
+    "mainPosition": "RWB",
+    "otherPositions": [
+      "RB",
+      "RM"
+    ],
+    "rarity": "R",
+    "description": "喜欢在开阔空间带球提速，回防时善于用身体卡住外线。",
+    "scores": [
+      82,
+      68,
+      82,
+      80,
+      66,
+      66
+    ],
+    "rating": 74,
+    "portrait": "assets/players/tess.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "ibrahim",
+    "playerId": "ibrahim",
+    "name": "易卜拉欣·萨尔",
+    "latin": "Ibrahim Sarr",
+    "fictional": true,
+    "country": "塞内加尔",
+    "countryCode": "SEN",
+    "mainPosition": "CB",
+    "otherPositions": [
+      "DM"
+    ],
+    "rarity": "R",
+    "description": "禁区内沉着，喜欢在拦截后直接送出斜长传。",
+    "scores": [
+      71,
+      39,
+      69,
+      63,
+      84,
+      76
+    ],
+    "rating": 67,
+    "portrait": "assets/players/ibrahim.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "yara",
+    "playerId": "yara",
+    "name": "雅拉·哈达德",
+    "latin": "Yara Haddad",
+    "fictional": true,
+    "country": "摩洛哥",
+    "countryCode": "MAR",
+    "mainPosition": "AM",
+    "otherPositions": [
+      "CM",
+      "LW"
+    ],
+    "rarity": "R",
+    "description": "脚下动作干净，善于回撤把前后场连在一起。",
+    "scores": [
+      82,
+      68,
+      82,
+      80,
+      66,
+      66
+    ],
+    "rating": 74,
+    "portrait": "assets/players/yara.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "amina",
+    "playerId": "amina",
+    "name": "阿米娜·恩迪亚耶",
+    "latin": "Amina Ndiaye",
+    "fictional": true,
+    "country": "塞内加尔",
+    "countryCode": "SEN",
+    "mainPosition": "GK",
+    "otherPositions": [],
+    "rarity": "SR",
+    "description": "喜欢把近距离射门封到边线，发球时擅长寻找前场弱侧。",
+    "scores": [
+      68,
+      27,
+      77,
+      58,
+      90,
+      78
+    ],
+    "rating": 66,
+    "portrait": "assets/players/amina.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "lin",
+    "playerId": "lin",
+    "name": "林可言",
+    "latin": "Lin Keyan",
+    "fictional": true,
+    "country": "中国",
+    "countryCode": "CHN",
+    "mainPosition": "RB",
+    "otherPositions": [
+      "RWB",
+      "CB"
+    ],
+    "rarity": "SR",
+    "description": "善于后插上与提前回收，多次用预判拦下横传。",
+    "scores": [
+      87,
+      73,
+      87,
+      85,
+      71,
+      71
+    ],
+    "rating": 79,
+    "portrait": "assets/players/lin.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "ren",
+    "playerId": "ren",
+    "name": "任梓航",
+    "latin": "Ren Zihang",
+    "fictional": true,
+    "country": "中国",
+    "countryCode": "CHN",
+    "mainPosition": "DM",
+    "otherPositions": [
+      "CM",
+      "CB"
+    ],
+    "rarity": "SSR",
+    "description": "中路控场和贴身拦截兼备，擅长用一脚长传改变进攻方向。",
+    "scores": [
+      79,
+      66,
+      95,
+      81,
+      88,
+      85
+    ],
+    "rating": 82,
+    "portrait": "assets/players/ren.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "clara",
+    "playerId": "clara",
+    "name": "克拉拉·莫罗",
+    "latin": "Clara Moreau",
+    "fictional": true,
+    "country": "法国",
+    "countryCode": "FRA",
+    "mainPosition": "ST",
+    "otherPositions": [
+      "RW",
+      "AM"
+    ],
+    "rarity": "SR",
+    "description": "禁区外能当支点，进入禁区后往往第一时间射门。",
+    "scores": [
+      91,
+      88,
+      77,
+      84,
+      42,
+      75
+    ],
+    "rating": 76,
+    "portrait": "assets/players/clara.svg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  },
+  {
+    "id": "mbappe",
+    "playerId": "mbappe",
+    "name": "基利安·姆巴佩",
+    "latin": "Kylian Mbappé",
+    "fictional": false,
+    "country": "法国",
+    "countryCode": "FRA",
+    "mainPosition": "LW",
+    "otherPositions": [
+      "ST",
+      "RW",
+      "LM"
+    ],
+    "rarity": "SSR",
+    "description": "以爆发力和高速带球见长，能从左路内切，也能在中路利用身后空间完成射门。",
+    "scores": [
+      98,
+      94,
+      81,
+      93,
+      40,
+      82
+    ],
+    "rating": 94,
+    "portrait": "assets/players/mbappe.jpg",
+    "portraitPosition": "50% 29%",
+    "enabled": true
+  }
+]

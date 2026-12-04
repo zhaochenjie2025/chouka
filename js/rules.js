@@ -1,0 +1,150 @@
+export const TIERS = ['N', 'R', 'SR', 'SSR', 'UR'];
+export const XP = { N: 1, R: 2, SR: 4, SSR: 10, UR: 25 };
+const BASE_RATES = { N: 70, R: 25, SR: 4.994, SSR: .005, UR: .001 };
+
+export const PACKS = {
+  normal: { name: '普通包', minimum: 'N' },
+  guaranteed: { name: 'SR 保底包', minimum: 'SR' }
+};
+export const GAME = {
+  initialStock: 30, rewardInterval: 10 * 60 * 1000, rewardPacks: 20, rewardLimit: 3,
+  batchSize: 10, levelPacks: 5, guaranteedEvery: 5, firstXP: 20, xpStep: 5,
+  maxXP: 100, rarityStep: .02, maxRarityBoost: 1, teamSize: 11, maxAttribute: 100
+};
+export const ATTRIBUTES = ['速度', '射门', '传球', '盘带', '防守', '身体'];
+export const POSITIONS = {
+  GK: '门将', LB: '左后卫', CB: '中后卫', RB: '右后卫', LWB: '左翼卫', RWB: '右翼卫',
+  DM: '后腰', CM: '中前卫', AM: '前腰', LM: '左前卫', RM: '右前卫', LW: '左边锋', RW: '右边锋', ST: '中锋'
+};
+
+const defense = [['lb','LB',12],['lcb','CB',38],['rcb','CB',62],['rb','RB',88]];
+const keeper = [['gk','GK',50,88]];
+const row = (spots, depth) => spots.map(spot => [...spot, depth]);
+const patterns = {
+  '4-3-3': [
+    ...row([['lw','LW',18],['st','ST',50],['rw','RW',82]], 15),
+    ['lcm','CM',25,39], ['dm','DM',50,52], ['ram','AM',75,39],
+    ...row(defense, 68), ...keeper
+  ],
+  '4-4-2': [
+    ...row([['lst','ST',32],['rst','ST',68]], 15),
+    ...row([['lm','LM',12],['lcm','CM',37],['rcm','CM',63],['rm','RM',88]], 41),
+    ...row(defense, 68), ...keeper
+  ],
+  '3-5-2': [
+    ...row([['lst','ST',32],['rst','ST',68]], 14),
+    ['lwb','LWB',11,43], ['lcm','CM',31,39], ['dm','DM',50,52],
+    ['ram','AM',69,39], ['rwb','RWB',89,43],
+    ...row([['lcb','CB',24],['cb','CB',50],['rcb','CB',76]], 70), ...keeper
+  ]
+};
+export const FORMATIONS = Object.fromEntries(Object.entries(patterns).map(([name, spots]) => [
+  name, spots.map(([id,position,x,y]) => ({ id,position,x,y }))
+]));
+export const DEFAULT_FORMATION = '4-3-3';
+
+export function experienceNeeded(level) {
+  return Math.min(GAME.maxXP, GAME.firstXP + (level - 1) * GAME.xpStep);
+}
+
+export function probabilities(level, pack) {
+  const boost = Math.min(GAME.maxRarityBoost, (level - 1) * GAME.rarityStep);
+  const ssrGain = BASE_RATES.SSR * boost;
+  const urGain = BASE_RATES.UR * boost;
+  const chances = {...BASE_RATES, N: BASE_RATES.N - ssrGain - urGain, SSR: BASE_RATES.SSR + ssrGain, UR: BASE_RATES.UR + urGain};
+  const minimum = PACKS[pack].minimum;
+  if (minimum === 'SR') {
+    chances.SR += chances.N + chances.R;
+    chances.N = 0;
+    chances.R = 0;
+  }
+  return chances;
+}
+
+export function rewardStatus(anchor, now = Date.now()) {
+  const elapsed = Math.max(0, now - anchor);
+  const batches = Math.min(GAME.rewardLimit, Math.floor(elapsed / GAME.rewardInterval));
+  return { batches, wait: batches === GAME.rewardLimit ? 0 : GAME.rewardInterval - elapsed % GAME.rewardInterval };
+}
+
+export function claimReward(state, now = Date.now()) {
+  const { batches } = rewardStatus(state.rewardAnchor, now);
+  const packs = batches * GAME.rewardPacks;
+  if (packs) {
+    state.inventory.normal += packs;
+    state.rewardAnchor = batches === GAME.rewardLimit ? now : state.rewardAnchor + batches * GAME.rewardInterval;
+  }
+  return packs;
+}
+
+export function openPacks(state, pack, count, pools, random = Math.random) {
+  if (!Object.hasOwn(PACKS, pack) || ![1,GAME.batchSize].includes(count) || state.inventory[pack] < count) return null;
+  state.inventory[pack] -= count;
+  const cards = [];
+  const before = state.level;
+  for (let index = 0; index < count; index++) {
+    const chances = probabilities(state.level, pack);
+    let roll = random() * 100;
+    const rarity = TIERS.find(tier => (roll -= chances[tier]) < 0) || 'UR';
+    const pool = pools[rarity];
+    const player = pool[Math.floor(random() * pool.length)];
+    const isNew = !Object.hasOwn(state.owned, player.id);
+    state.owned[player.id] = (state.owned[player.id] || 0) + 1;
+    const xp = XP[rarity];
+    state.xp += xp;
+    while (state.xp >= experienceNeeded(state.level)) {
+      state.xp -= experienceNeeded(state.level);
+      state.level++;
+      state.inventory.normal += GAME.levelPacks;
+      if (state.level % GAME.guaranteedEvery === 0) state.inventory.guaranteed++;
+    }
+    cards.push({player,isNew,xp});
+  }
+  return {cards,levels:state.level-before,guaranteed:Math.floor(state.level/GAME.guaranteedEvery)-Math.floor(before/GAME.guaranteedEvery),sample:false};
+}
+
+export function compatible(player, position) {
+  return player.mainPosition === position || player.otherPositions.includes(position);
+}
+
+export function power(player) {
+  return player.scores.reduce((total,score) => total + score, 0);
+}
+
+export function validLineup(team, owned, players) {
+  const seen = new Set();
+  const slots = {};
+  for (const spot of FORMATIONS[team.formation]) {
+    const id = team.slots[spot.id];
+    const player = players.get(id);
+    if (player && Object.hasOwn(owned,id) && !seen.has(player.playerId) && compatible(player,spot.position)) {
+      seen.add(player.playerId);
+      slots[spot.id] = id;
+    }
+  }
+  return { formation: team.formation, slots };
+}
+
+export function changeFormation(state, next, players) {
+  const previous = validLineup(state.team, state.owned, players);
+  const incoming = FORMATIONS[next];
+  const outgoing = FORMATIONS[previous.formation].filter(spot => previous.slots[spot.id]);
+  let combinations = new Map([[0,{score:0,slots:{}}]]);
+  for (const spot of outgoing) {
+    const card = players.get(previous.slots[spot.id]);
+    const updated = new Map(combinations);
+    for (const [mask, match] of combinations) {
+      incoming.forEach((target, index) => {
+        const bit = 1 << index;
+        if ((mask & bit) || !compatible(card, target.position)) return;
+        const score = match.score + 1000 + (spot.id === target.id ? 20 : 0) + (spot.position === target.position ? 4 : 0) + (card.mainPosition === target.position ? 1 : 0);
+        if ((updated.get(mask | bit)?.score ?? -1) >= score) return;
+        updated.set(mask | bit, { score, slots: {...match.slots,[target.id]:card.id} });
+      });
+    }
+    combinations = updated;
+  }
+  const best = [...combinations.values()].reduce((winner, entry) => entry.score > winner.score ? entry : winner);
+  state.team = { formation: next, slots: best.slots };
+  return outgoing.length - Object.keys(best.slots).length;
+}
