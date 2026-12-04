@@ -24,3 +24,4 @@ export const TIMED_REWARD = {
   guaranteedWeights:{guaranteedR:89.9,guaranteed:10,guaranteedSSR:.1}
 };
 export const PACKS_PER_BATCH = TIMED_REWARD.normal + TIMED_REWARD.themes + TIMED_REWARD.guaranteed;
+export const LEVEL_MILESTONE = {interval:10,pack:'guaranteedSSR'};

@@ -1,8 +1,8 @@
-import { DEFAULT_FORMATION, FORMATIONS, GAME, TIERS } from './rules.js?v=4';
-import { PACKS } from './packs.js?v=4';
+import { DEFAULT_FORMATION, FORMATIONS, GAME, grantLevelMilestones, TIERS } from './rules.js?v=5';
+import { PACKS } from './packs.js?v=5';
 
 export const SAVE_KEY = 'touchline-cards.save';
-const VERSION = 4;
+const VERSION = 5;
 const int = (value, fallback = 0, minimum = 0) => Number.isSafeInteger(value) && value >= minimum ? value : fallback;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const cardId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -10,7 +10,7 @@ const cardId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export function freshSave(now = Date.now()) {
   return {
     version: VERSION, revision: 0, rewardAnchor: now,
-    inventory: { ...packCounts(), normal: GAME.initialStock }, level: 1, xp: 0, pendingLevelRewards: {}, lastRound: null, lastTimedReward:null,
+    inventory: { ...packCounts(), normal: GAME.initialStock }, level: 1, xp: 0, pendingLevelRewards: {}, levelMilestones:{},lastRound: null, lastTimedReward:null,
     owned: {}, team: { formation: DEFAULT_FORMATION, slots: {} }, reduceMotion: false
   };
 }
@@ -24,7 +24,8 @@ function readRound(round) {
       ![1,GAME.batchSize].includes(round.cards.length)) return null;
   const cards = round.cards.filter(card=>record(card) && typeof card.id==='string' && cardId.test(card.id) && TIERS.includes(card.rarity))
     .map(card=>({id:card.id,rarity:card.rarity,xp:int(card.xp),isNew:card.isNew===true}));
-  return cards.length===round.cards.length ? {pack:round.pack,levels:int(round.levels),cards} : null;
+  const milestones=Array.isArray(round.milestones)?round.milestones.filter(level=>int(level,0,1)>0):[];
+  return cards.length===round.cards.length ? {pack:round.pack,levels:int(round.levels),milestones,cards} : null;
 }
 
 function readTimedReward(reward) {
@@ -35,7 +36,7 @@ function readTimedReward(reward) {
 }
 
 function migrate(saved) {
-  if (!record(saved) || ![1,2,3,VERSION].includes(saved.version)) throw new Error('存档格式无法读取，请保留当前浏览器数据。');
+  if (!record(saved) || ![1,2,3,4,VERSION].includes(saved.version)) throw new Error('存档格式无法读取，请保留当前浏览器数据。');
   if (saved.version === 1) {
     return {
       ...saved, version: VERSION, rewardAnchor: saved.rewardAnchor ?? saved.lastClaimAt,
@@ -47,10 +48,11 @@ function migrate(saved) {
   return saved;
 }
 
-export function readSave(storage = localStorage) {
+function loadSave(storage) {
   const raw = storage.getItem(SAVE_KEY);
-  if (raw === null) return freshSave();
-  const saved = migrate(JSON.parse(raw));
+  if (raw === null) return {state:freshSave(),needsWrite:true};
+  const stored=JSON.parse(raw);
+  const saved = migrate(stored);
   const defaultSave = freshSave();
   const formation = Object.hasOwn(FORMATIONS,saved.team?.formation) ? saved.team.formation : DEFAULT_FORMATION;
   const slots = Object.fromEntries(FORMATIONS[formation].flatMap(({id}) => {
@@ -58,21 +60,31 @@ export function readSave(storage = localStorage) {
     return typeof value === 'string' && cardId.test(value) ? [[id,value]] : [];
   }));
   const owned = Object.fromEntries(Object.entries(record(saved.owned) ? saved.owned : {}).filter(([id,count]) => cardId.test(id) && int(count) > 0));
-  return {
+  const levelMilestones=Object.fromEntries(Object.entries(record(saved.levelMilestones)?saved.levelMilestones:{}).filter(([level,entry])=>
+    /^\d+$/.test(level) && int(Number(level),0,1)>0 && record(entry) && Object.hasOwn(PACKS,entry.pack)
+  ).map(([level,{pack,claimed}])=>[level,{pack,claimed:claimed===true}]));
+  const state = {
     version: VERSION, revision: int(saved.revision), rewardAnchor: int(saved.rewardAnchor,defaultSave.rewardAnchor,1),
     inventory: packCounts(saved.inventory),
     pendingLevelRewards: Object.fromEntries(Object.entries(packCounts(saved.pendingLevelRewards)).filter(([,count])=>count>0)),
+    levelMilestones,
     lastRound: readRound(saved.lastRound),
     lastTimedReward:readTimedReward(saved.lastTimedReward),
     level: int(saved.level,1,1), xp: int(saved.xp), owned, team:{formation,slots},reduceMotion: saved.reduceMotion===true
   };
+  const backfilled=grantLevelMilestones(state);
+  return {state,needsWrite:stored.version!==VERSION || backfilled.length>0};
+}
+
+export function readSave(storage=localStorage) {
+  return loadSave(storage).state;
 }
 
 export async function transact(update) {
   function apply() {
-    const next = readSave();
+    const {state:next,needsWrite}=loadSave(localStorage);
     const value = update(next);
-    if (value !== null) {
+    if (value !== null || needsWrite) {
       next.revision++;
       localStorage.setItem(SAVE_KEY,JSON.stringify(next));
     }

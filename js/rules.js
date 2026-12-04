@@ -1,4 +1,4 @@
-import { matchesTheme, PACKS, TIMED_REWARD } from './packs.js?v=4';
+import { LEVEL_MILESTONE, matchesTheme, PACKS, TIMED_REWARD } from './packs.js?v=5';
 
 export const TIERS = ['N', 'R', 'SR', 'SSR', 'UR'];
 export const XP = { N: 1, R: 2, SR: 4, SSR: 10, UR: 25 };
@@ -114,12 +114,33 @@ export function claimReward(state,pools,now=Date.now(),random=Math.random) {
   return state.lastTimedReward;
 }
 
+export function grantLevelMilestones(state,after=0) {
+  const {interval,pack}=LEVEL_MILESTONE;
+  const granted=[];
+  for (let level=(Math.floor(after/interval)+1)*interval;level<=state.level;level+=interval) {
+    if (Object.hasOwn(state.levelMilestones,level)) continue;
+    state.levelMilestones[level]={pack,claimed:false};
+    granted.push(level);
+  }
+  return granted;
+}
+
+export function pendingMilestones(state) {
+  return Object.entries(state.levelMilestones).filter(([,entry])=>!entry.claimed)
+    .map(([level,{pack}])=>({level:Number(level),pack}));
+}
+
 export function claimLevelRewards(state) {
   const rewards = Object.fromEntries(Object.entries(state.pendingLevelRewards).filter(([,count])=>count>0));
-  if (!Object.keys(rewards).length) return null;
+  const milestones = pendingMilestones(state);
+  if (!Object.keys(rewards).length && !milestones.length) return null;
   for (const [pack,count] of Object.entries(rewards)) state.inventory[pack] += count;
+  for (const {level,pack} of milestones) {
+    state.inventory[pack]++;
+    state.levelMilestones[level].claimed=true;
+  }
   state.pendingLevelRewards = {};
-  return rewards;
+  return {rewards,milestones};
 }
 
 function levelReward(pools,random) {
@@ -154,7 +175,7 @@ export function openPacks(state, pack, count, pools, random = Math.random, rewar
     cards.push({player,isNew,xp});
   }
   const round = {
-    pack, levels:state.level-before,
+    pack, levels:state.level-before,milestones:grantLevelMilestones(state,before),
     cards:cards.map(({player,xp,isNew})=>({id:player.id,rarity:player.rarity,xp,isNew}))
   };
   state.lastRound = round;

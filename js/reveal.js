@@ -1,5 +1,5 @@
-import { PACKS } from './packs.js?v=4';
-import { cardArt, escapeHTML } from './cards.js?v=4';
+import { PACKS } from './packs.js?v=5';
+import { cardArt, escapeHTML, packSealLayers } from './cards.js?v=5';
 
 const timing = {
   N:[220,445,670,985,380,560], R:[240,480,725,1120,410,640],
@@ -7,7 +7,6 @@ const timing = {
   UR:[410,815,1250,2440,850,1350]
 };
 const stageSteps = ['tension','tear','slide','focus','flip','hold'];
-const captions = ['封口拉紧','撕开卡包','卡背出包','聚焦卡牌'];
 const rarityChip = rarity=>`<span class="tier rarity-chip" data-rarity="${rarity}">${rarity}</span>`;
 const nameOf = card=>escapeHTML(card.player?.name || card.id);
 
@@ -61,15 +60,16 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
       'flip-time':turn,'show-time':settle+hold,'tear-at':tear,'slide-at':slide,'focus-at':focus,'flip-at':flip
     };
     const timeStyles = Object.entries(times).map(([key,value])=>'--'+key+':'+value+'ms').join(';');
-    const gestureStyles = gesture?`;--start-x:${gesture.x}px;--start-y:${gesture.y}px;--start-angle:${gesture.angle}deg`:'';
+    const gestureStyles=gesture?`;--start-length:${gesture.length}%;--tear-lift:${gesture.lift}px`:'';
+    const direction=gesture?.direction||1;
     const pack = packWrapper(icons,round.pack);
-    bodySlot.innerHTML = `<section class="show scene" data-rarity="${player.rarity}" data-step="tension" style="${timeStyles};--direction:${gesture?.direction||1}${gestureStyles}">
+    bodySlot.innerHTML = `<section class="show scene" data-rarity="${player.rarity}" data-step="tension" data-tear-side="${direction===1?'left':'right'}" style="${timeStyles};--direction:${direction}${gestureStyles}">
       <div class="scene-field" aria-hidden="true"></div><div class="scene-focus" aria-hidden="true"></div>
       <div class="scene-lights" aria-hidden="true"></div><div class="scene-impact" aria-hidden="true"></div>
       ${player.rarity==='UR'?'<img class="walkout-portrait" src="'+escapeHTML(player.portrait)+'" alt="">':''}
-      <header class="scene-head"><p class="section-tag">${heading()}</p><h2 id="dialog-title">封口拉紧</h2></header>
+      <header class="scene-head"><p class="section-tag" id="scene-round-title">${heading()}</p><h2 id="dialog-title"></h2></header>
       <div class="scene-stage" aria-hidden="true">
-        <div class="tear-light"></div><div class="scene-pack pack-split pack-base">${pack}</div><div class="scene-pack pack-split pack-cap">${pack}</div>
+        <div class="tear-light"></div><div class="scene-pack pack-split pack-base">${pack}</div><div class="scene-pack scene-seals">${packSealLayers(pack)}</div>
         <div class="scene-card"><div class="scene-back"><span>${icons.ball}</span></div><div class="scene-front">${cardArt(player,false,{eager:true})}<span class="foil"></span></div></div>
       </div>
       <div class="scene-controls"><button class="secondary" type="button" data-action="skip">跳过演出</button></div>
@@ -87,8 +87,10 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
         return;
       }
       scene.dataset.step = stageSteps[next];
-      title.textContent = captions[next] || (next===4 ? '翻面揭晓' : player.name);
-      if (next===5) announce.textContent=heading()+'，'+player.name+'，'+player.rarity;
+      if (next===5) {
+        title.textContent=player.name;
+        announce.textContent=heading()+'，'+player.name+'，'+player.rarity;
+      }
       timer=setTimeout(advance,Math.max(8,boundaries[next]-elapsed));
     }
     timer=setTimeout(advance,tear);
@@ -108,7 +110,8 @@ export function createReveal({bodySlot,announce,icons,packWrapper,showDialog,red
     round.finished = true;
     const pack = escapeHTML(PACKS[round.pack].name);
     const xp = round.cards.reduce((sum,card)=>sum+card.xp,0);
-    const levels = round.levels ? ' · 升 '+round.levels+' 级，产生 '+round.levels+' 个待领卡包' : '';
+    const rewardPacks=round.levels+(round.milestones?.length||0);
+    const levels = round.levels ? ' · 升 '+round.levels+' 级，产生 '+rewardPacks+' 个待领卡包' : '';
     if (round.cards.length>1) {
       const tiles = round.cards.map((card,index)=>{
         const {player} = card;

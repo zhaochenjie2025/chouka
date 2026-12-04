@@ -9,6 +9,7 @@
 .scene-head{position:relative;z-index:10;min-width:0;padding-inline:28px}
 .scene-head .section-tag{justify-content:center;margin-bottom:5px}
 .scene-head h2{font-size:clamp(1.35rem,3.5vw,2.45rem);line-height:1.08}
+.scene .scene-head h2{min-height:1.08em}
 .scene-controls{position:relative;z-index:10;display:flex;justify-content:center;flex-wrap:wrap;gap:8px;padding-block:8px 0}
 .scene .scene-controls .secondary{min-height:40px}
 .scene-field,.scene-focus,.scene-lights,.scene-impact{position:absolute;inset:0;pointer-events:none}
@@ -21,8 +22,9 @@
 .scene-stage{align-self:stretch;display:grid;place-items:center;position:relative;width:min(100%,500px);min-height:0;--pack-w:clamp(128px,22vmin,175px);--card-w:clamp(136px,25vmin,194px)}
 .scene-pack{position:absolute;top:55%;left:50%;width:var(--pack-w);transform:translate(-50%,-50%) rotate(-4deg);pointer-events:none}
 .scene-pack .pack{width:100%;aspect-ratio:.7;box-shadow:none}
-.scene-pack.pack-base{z-index:5;animation:wrapper-tension var(--pull-time) ease-out both,wrapper-drop calc(var(--focus-at) - var(--slide-at) + 160ms) var(--slide-at) cubic-bezier(.4,.2,.48,1) forwards}
-.scene-pack.pack-cap{z-index:6;animation:seal-tension var(--pull-time) ease-out both,seal-fly calc(var(--tear-time) + 100ms) var(--tear-at) cubic-bezier(.18,.65,.49,1) forwards}
+.scene-pack.pack-base{z-index:5;animation:wrapper-drop calc(var(--focus-at) - var(--slide-at) + 160ms) var(--slide-at) cubic-bezier(.4,.2,.48,1) forwards}
+.scene-seals{z-index:6;aspect-ratio:.7;animation:finish-tear var(--pull-time) ease-out both,seal-fly calc(var(--tear-time) + 100ms) var(--tear-at) cubic-bezier(.18,.65,.49,1) forwards}
+.scene-seals .pack-seam{animation:seam-fade .14s var(--tear-at) forwards}
 .tear-light{position:absolute;z-index:1;left:50%;top:calc(55% - var(--pack-w) * .5);width:min(112vw,690px);aspect-ratio:1.6;transform:translate(-50%,-50%);pointer-events:none;opacity:0;
  background:repeating-conic-gradient(from 26deg,var(--tier-rgb) 0 2deg,transparent 3deg 18deg),radial-gradient(ellipse,color-mix(in srgb,var(--tier-rgb) 94%,transparent),transparent 56%);
  mask-image:radial-gradient(ellipse,#000 0%,#000a 34%,transparent 72%);
@@ -80,10 +82,10 @@
 .simple-scene .final-card{animation:quiet-reveal 140ms ease-out both;animation-duration:140ms!important}
 @keyframes quiet-reveal{from{opacity:.72}to{opacity:1}}
 .missing-card{align-content:center;justify-items:center}
-@keyframes wrapper-tension{from{transform:translate(-50%,-50%) rotate(-4deg)}to{transform:translate(calc(-50% + var(--direction) * -8px),-49%) rotate(calc(var(--direction) * -9deg)) scaleX(1.045)}}
-@keyframes wrapper-drop{from{transform:translate(calc(-50% + var(--direction) * -8px),-49%) rotate(calc(var(--direction) * -9deg)) scaleX(1.045)}to{transform:translate(calc(-50% + var(--direction) * -48px),30%) rotate(calc(var(--direction) * -22deg)) scale(.72);opacity:0}}
-@keyframes seal-tension{from{transform:translate(calc(-50% + var(--start-x,0px)),calc(-50% + var(--start-y,0px))) rotate(-4deg) skewX(var(--start-angle,0deg))}to{transform:translate(calc(-50% + var(--start-x,0px) * .65 + var(--direction) * 21px),calc(-54% + var(--start-y,0px) * .7)) rotate(calc(var(--direction) * 5deg)) skewX(calc(var(--direction) * 11deg))}}
-@keyframes seal-fly{from{transform:translate(calc(-50% + var(--start-x,0px) * .65 + var(--direction) * 21px),calc(-54% + var(--start-y,0px) * .7)) rotate(calc(var(--direction) * 5deg)) skewX(calc(var(--direction) * 11deg))}to{opacity:0;transform:translate(calc(-50% + var(--direction) * 186px),-121%) rotate(calc(var(--direction) * 32deg))}}
+@keyframes wrapper-drop{from{transform:translate(-50%,-50%) rotate(-4deg)}to{transform:translate(calc(-50% + var(--direction) * -48px),30%) rotate(calc(var(--direction) * -22deg)) scale(.72);opacity:0}}
+@keyframes finish-tear{from{--tear-length:var(--start-length,0%)}to{--tear-length:100%}}
+@keyframes seal-fly{from{transform:translate(-50%,-50%) rotate(-4deg)}to{opacity:0;transform:translate(calc(-50% + var(--direction) * 186px),-121%) rotate(calc(var(--direction) * 32deg))}}
+@keyframes seam-fade{to{opacity:0}}
 @keyframes seam-rays{0%{opacity:0;transform:translate(-50%,-50%) scale(.19) rotate(-12deg)}31%{opacity:.86}100%{opacity:0;transform:translate(-50%,-50%) scale(1.22) rotate(6deg)}}
 @keyframes card-slide{0%{opacity:0;transform:translate(-50%,-8%) scale(.6) rotate(-4deg)}12%{opacity:1}100%{opacity:1;transform:translate(-50%,-55%) scale(1) rotate(0)}}
 @keyframes card-beat{0%,100%{transform:translate(-50%,-55%) scale(1)}55%{transform:translate(-50%,-56%) scale(1.035)}}

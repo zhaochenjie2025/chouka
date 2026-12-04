@@ -70,3 +70,8 @@ export function packWrapper(icons,id) {
   const {name,label,skin} = PACKS[id];
   return `<span class="pack" data-pack-skin="${skin}"><span class="seal seal-top"></span><span class="pack-emblem">${icons.ball}</span><strong class="pack-name">${escapeHTML(name)}</strong><span class="pack-en">${escapeHTML(label)}</span><span class="pack-count">1 CARD</span><span class="seal seal-bottom"></span></span>`;
 }
+
+export function packSealLayers(wrapper) {
+  const cap='<span class="pack-cap">'+wrapper+'</span>';
+  return '<span class="pack-seam"></span><span class="pack-seal-attached">'+cap+'</span><span class="pack-seal-lifted">'+cap+'</span>';
+}

@@ -1,10 +1,10 @@
 import { icons, radar } from './art.js?v=4';
-import { cardArt, escapeHTML, packWrapper, pad, readPlayers } from './cards.js?v=4';
-import { claimLevelRewards, claimReward, changeFormation, experienceNeeded, GAME, openPacks, packPools, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=4';
-import { PACKS, PACKS_PER_BATCH, TIMED_REWARD } from './packs.js?v=4';
-import { SAVE_KEY, readSave, transact } from './save.js?v=4';
+import { cardArt, escapeHTML, packSealLayers, packWrapper, pad, readPlayers } from './cards.js?v=5';
+import { claimLevelRewards, claimReward, changeFormation, experienceNeeded, GAME, openPacks, packPools, pendingMilestones, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=5';
+import { LEVEL_MILESTONE, PACKS, PACKS_PER_BATCH, TIMED_REWARD } from './packs.js?v=5';
+import { SAVE_KEY, readSave, transact } from './save.js?v=5';
 import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js?v=4';
-import { createReveal } from './reveal.js?v=4';
+import { createReveal } from './reveal.js?v=5';
 import { sortCollection, sortOptions } from './album.js?v=4';
 import { ageAt } from './profile.js?v=4';
 import { renderTimedReward } from './timed-rewards.js?v=4';
@@ -28,7 +28,9 @@ let suppressPackClick = false;
 
 const reduceMotion = () => state.reduceMotion || systemMotion.matches;
 const packEntries = Object.entries(PACKS);
-const rewardCount = () => Object.values(state.pendingLevelRewards).reduce((sum,count)=>sum+count,0);
+const rewardCount = () => Object.values(state.pendingLevelRewards).reduce((sum,count)=>sum+count,0)+pendingMilestones(state).length;
+const milestoneLabel = ({level,pack}) => 'Lv.'+level+' 里程碑 · '+PACKS[pack].name;
+const milestoneRows = entries => entries.map(entry=>`<div><dt>${escapeHTML(milestoneLabel(entry))}</dt><dd>×1</dd></div>`).join('');
 const hasCandidates = () => TIERS.some(tier=>pools[pack][tier].length);
 const packGroups = [...new Set(packEntries.map(([,config])=>config.group))];
 
@@ -43,6 +45,7 @@ function updatePools(now) {
 
 function showDialog(mode='standard') {
   dialog.dataset.mode = mode;
+  dialog.setAttribute('aria-labelledby',bodySlot.querySelector('#scene-round-title')?'scene-round-title':'dialog-title');
   if (!dialog.open) {
     focusedBeforeDialog = document.activeElement;
     dialog.showModal();
@@ -54,8 +57,6 @@ const reveal = createReveal({dialog,bodySlot,announce,icons,packWrapper,showDial
 
 function renderCollection() {
   const owned = [...players.values()].filter(card=>Object.hasOwn(state.owned,card.id));
-  get('owned').textContent = pad(owned.length);
-  get('total').textContent = '/ '+pad(players.size)+' 已收集';
   get('album-empty').hidden=Boolean(owned.length);
   get('album-toolbar').hidden=!owned.length;
   const field=get('sort-field').value;
@@ -97,7 +98,7 @@ function renderStatus(now=Date.now()) {
   const graphic = get('pack-graphic');
   if (graphic.dataset.pack !== pack) {
     const wrapper = packWrapper(icons,pack);
-    graphic.innerHTML='<span class="pack-split pack-base">'+wrapper+'</span><span class="pack-split pack-cap">'+wrapper+'</span><span class="pack-seam"></span>';
+    graphic.innerHTML='<span class="pack-split pack-base">'+wrapper+'</span>'+packSealLayers(wrapper)+'<span class="pack-seal-target"></span>';
     graphic.dataset.pack=pack;
   }
   renderPackChoices();
@@ -108,6 +109,10 @@ function renderStatus(now=Date.now()) {
   const temporarilyPaused=description && (!PACKS[pack].enabled || !(pools[pack].N.length || pools[pack].R.length));
   get('theme-detail').textContent=description?description+(temporarilyPaused?' · 暂停发放':''):'';
   get('level-pending').textContent = '待领取卡包 × '+rewardCount();
+  const milestoneLink=get('milestone-link');
+  const milestones=pendingMilestones(state);
+  milestoneLink.hidden=!milestones.length;
+  milestoneLink.textContent=milestones.length===1?milestoneLabel(milestones[0])+' ×1':'里程碑待领取 × '+milestones.length;
   for (const button of actions('claim-level')) button.hidden = !rewardCount();
   actions('last-round')[0].hidden = !state.lastRound;
   get('recent-reward').hidden=!state.lastTimedReward;
@@ -188,10 +193,13 @@ async function openSelected(count, gesture=null) {
 }
 
 function progressDialog(focusMotion=false) {
-  bodySlot.innerHTML = `<section class="dialog-pad"><h2 id="dialog-title">收藏者等级</h2><p>每升一级随机获得 1 个待领取卡包。</p>
+  const {interval,pack}=LEVEL_MILESTONE;
+  const pending=milestoneRows(pendingMilestones(state));
+  bodySlot.innerHTML = `<section class="dialog-pad"><h2 id="dialog-title">收藏者等级</h2><p>每升一级随机获得 1 个待领取卡包。每达到 ${interval} 的倍数等级，再获得 1 个待领取的${escapeHTML(PACKS[pack].name)}。</p>
     <div class="level-summary"><strong>LV.${pad(state.level)}</strong><span>${state.xp} / ${experienceNeeded(state.level)} XP</span></div>
     <progress aria-label="当前经验" max="${experienceNeeded(state.level)}" value="${state.xp}"></progress>
     <p class="level-pending">待领取卡包 × ${rewardCount()}</p>
+    ${pending?'<dl class="claim-list">'+pending+'</dl>':''}
     <button type="button" class="secondary" data-action="claim-level" ${rewardCount()?'':'hidden'}>领取升级奖励</button>
     <label class="motion-setting"><input type="checkbox" id="motion-setting" ${state.reduceMotion?'checked':''}>减少动态效果</label>
     <p class="setting-note">${systemMotion.matches?'系统已开启减少动态效果。':'减少动态效果时，卡牌仍会依序揭晓。'}</p></section>`;
@@ -250,7 +258,7 @@ function showLastRound() {
 async function collectLevelRewards() {
   const claimed = await update(claimLevelRewards);
   if (!claimed) return;
-  const rows = Object.entries(claimed).map(([id,count])=>`<div><dt>${escapeHTML(PACKS[id].name)}</dt><dd>× ${count}</dd></div>`).join('');
+  const rows = Object.entries(claimed.rewards).map(([id,count])=>`<div><dt>${escapeHTML(PACKS[id].name)}</dt><dd>× ${count}</dd></div>`).join('')+milestoneRows(claimed.milestones);
   bodySlot.innerHTML = `<section class="dialog-pad"><h2 id="dialog-title">已领取升级奖励</h2><dl class="claim-list">${rows}</dl><button type="button" class="primary" data-action="close">完成</button></section>`;
   showDialog();
   bodySlot.querySelector('[data-action=close]').focus();
@@ -375,41 +383,52 @@ function bindControls() {
   },500);
 }
 
-const dragOffsets = distance=>({
-  x:Math.min(42,Math.max(-42,distance*.52)),
-  y:-Math.min(15,Math.abs(distance)*.18),
-  angle:Math.min(16,Math.max(-16,distance*.18))
-});
 function bindPackDrag() {
+  const graphic=get('pack-graphic');
+  function clearTear(){
+    graphic.style.removeProperty('--tear-length');
+    graphic.style.removeProperty('--tear-lift');
+    delete graphic.dataset.tearSide;
+  }
   packTrigger.addEventListener('pointerdown',event=>{
     if (event.button!==0 || packTrigger.disabled || drag) return;
     suppressPackClick=false;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY};
-    packTrigger.setPointerCapture(event.pointerId);
+    const seal=event.target.closest('.pack-seal-target');
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,direction:0,seal,
+      threshold:Math.round(graphic.offsetWidth*.64)};
+    if (seal) packTrigger.setPointerCapture(event.pointerId);
   });
-  packTrigger.addEventListener('pointermove',event=>{
+  function move(event){
     if (drag?.id!==event.pointerId) return;
-    const distance=event.clientX-drag.x;
-    if (Math.abs(distance)<6 && !packTrigger.classList.contains('dragging')) return;
-    const {x,y,angle}=dragOffsets(distance);
-    packTrigger.classList.add('dragging');
-    for (const [key,value] of Object.entries({'--drag-x':x+'px','--drag-lift':y+'px','--drag-angle':angle+'deg','--drag-energy':Math.min(.83,Math.abs(distance)/75)})) packTrigger.style.setProperty(key,value);
-  });
+    const dx=event.clientX-drag.x;
+    const dy=event.clientY-drag.y;
+    if (Math.hypot(dx,dy)>=6) suppressPackClick=true;
+    if (!drag.seal) return;
+    if (!drag.direction) {
+      if (Math.abs(dx)<6 || Math.abs(dx)<=Math.abs(dy)) return;
+      drag.direction=Math.sign(dx);
+      graphic.dataset.tearSide=drag.direction===1?'left':'right';
+    }
+    const fraction=Math.min(1,Math.max(0,dx*drag.direction/drag.threshold));
+    const lift=3+fraction*6;
+    graphic.style.setProperty('--tear-length',fraction*86+'%');
+    graphic.style.setProperty('--tear-lift',lift+'px');
+    if (fraction<1) return;
+    const gesture={direction:drag.direction,length:86,lift};
+    drag=null;
+    packTrigger.focus({preventScroll:true});
+    openSelected(1,gesture).finally(clearTear);
+  }
   function endDrag(event) {
     if (drag?.id!==event.pointerId) return;
-    const distance=event.clientX-drag.x;
-    const vertical=event.clientY-drag.y;
-    const release=event.type==='pointerup';
-    suppressPackClick=release && Math.abs(distance)>=9;
+    if (event.type==='pointerup') move(event);
+    if (!drag) return;
     drag=null;
-    packTrigger.classList.remove('dragging');
-    for (const key of ['--drag-x','--drag-lift','--drag-angle','--drag-energy']) packTrigger.style.removeProperty(key);
-    if (release && Math.abs(distance)>=42 && Math.abs(distance)>Math.abs(vertical)) {
-      packTrigger.focus();
-      openSelected(1,{...dragOffsets(distance),direction:Math.sign(distance)});
-    }
+    clearTear();
   }
-  for (const type of ['pointerup','pointercancel','lostpointercapture']) packTrigger.addEventListener(type,endDrag);
+  window.addEventListener('pointermove',move);
+  window.addEventListener('pointerup',endDrag);
+  for (const type of ['pointercancel','lostpointercapture']) packTrigger.addEventListener(type,endDrag);
 }
 
 async function start() {
@@ -418,7 +437,7 @@ async function start() {
     if (!response.ok) throw new Error('无法读取 players.json。');
     players=readPlayers(await response.json());
     updatePools(Date.now());
-    ({state}=await transact(save=>save.revision===0?true:null));
+    ({state}=await transact(()=>null));
     for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML=icons[node.dataset.icon];
     get('sort-field').innerHTML=sortOptions([...players.values()]).map(([field,label])=>`<option value="${field}">${label}</option>`).join('');
     refresh();

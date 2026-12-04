@@ -38,7 +38,7 @@ h1,h2,h3,p,figure{margin:0}
 .sr-only,.skip-link:not(:focus){position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .skip-link:focus{position:fixed;z-index:20;left:12px;top:12px;padding:12px;background:var(--panel);color:var(--ink)}
 .section-tag{font-family:var(--display);font-weight:700;letter-spacing:.19em;font-size:.92rem}
-.header-inner,.brand,.site-head nav,.level-badge,.timer-value,.album-heading,.album-toolbar,.filters,.collection-tally,.site-foot{display:flex;align-items:center}
+.header-inner,.brand,.site-head nav,.level-badge,.timer-value,.album-heading,.album-toolbar,.filters,.site-foot{display:flex;align-items:center}
 .brand{gap:11px;white-space:nowrap}
 .brand strong,.brand small{display:block}
 .brand small{font-family:var(--display);font-weight:700;letter-spacing:.15em}
@@ -60,9 +60,6 @@ progress::-moz-progress-bar{background:var(--accent)}
 .filters{gap:8px;flex-wrap:wrap}
 .filters button{border:1px solid transparent;background:transparent;font-size:.84rem;font-weight:700;min-height:40px;padding:5px 13px}
 .album-instruction{font-size:.77rem;color:var(--muted)}
-.collection-tally{gap:8px}
-.collection-tally strong{font:800 2.05rem/1 var(--display)}
-.collection-tally span{font-size:.82rem;color:var(--muted)}
 .card-grid{display:grid;gap:16px}
 .collectible{min-width:0}
 .collectible button{display:block;width:100%;height:100%;text-align:left;padding:0;border:0;background:none}
@@ -189,7 +186,6 @@ body.stadium{color-scheme:dark;--sans:"Microsoft YaHei","PingFang SC","Noto Sans
 .stadium .xp-values b{font:800 1rem/.95 var(--display);letter-spacing:.09em;color:var(--ink)}
 .stadium .album{padding-top:36px}
 .stadium .album h2{font-size:clamp(1.8rem,3.25vw,2.65rem);line-height:1.05;margin-top:6px;letter-spacing:.015em}
-.stadium .collection-tally strong{color:var(--accent)}
 .stadium .album-toolbar{border-top:1px solid var(--line);margin:17px 0 14px;padding-top:13px}
 .stadium .filters button{border-radius:3px;color:#b8c6cc}
 .stadium .filters button:hover{border-color:#536148}

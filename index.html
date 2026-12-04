@@ -6,10 +6,10 @@
   <meta name="theme-color" content="#0a1017">
   <title>看台藏卡 · 夜场赛场</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="./css/stadium.css">
-  <link rel="stylesheet" href="./css/site.css?v=4">
+  <link rel="stylesheet" href="./css/stadium.css?v=5">
+  <link rel="stylesheet" href="./css/site.css?v=5">
   <link rel="stylesheet" href="./css/collection.css?v=4">
-  <link rel="stylesheet" href="./css/reveal.css?v=3">
+  <link rel="stylesheet" href="./css/reveal.css?v=5">
 </head>
 <body class="stadium">
   <a class="skip-link" href="#main-content">跳到内容</a>
@@ -62,6 +62,7 @@
             <div class="xp-values"><b>LV.<span data-level>01</span></b><span id="xp">0 / 20 XP</span></div>
             <progress id="xp-bar" aria-label="等级经验进度" value="0" max="20"></progress>
             <p class="level-pending" id="level-pending">待领取卡包 × 0</p>
+            <button type="button" class="text-button milestone-link" id="milestone-link" data-action="progress" hidden></button>
             <button type="button" class="text-button" data-action="claim-level" hidden>领取升级奖励</button>
           </div>
         </aside>
@@ -72,7 +73,7 @@
       <dl class="odds" id="odds"></dl>
     </section>
     <section class="page wrap album" id="collection" aria-labelledby="album-title" hidden>
-      <header class="album-heading"><div><p class="section-tag">THE COLLECTION</p><h1 id="album-title">球员图鉴</h1></div><div class="collection-tally"><strong id="owned">00</strong><span id="total"></span></div></header>
+      <header class="album-heading"><div><p class="section-tag">THE COLLECTION</p><h1 id="album-title">球员图鉴</h1></div></header>
       <div class="album-toolbar" id="album-toolbar">
         <label class="tier-filter">稀有度 <select id="rarity-filter"><option value="all">全部</option><option>N</option><option>R</option><option>SR</option><option>SSR</option><option>UR</option></select></label>
         <label class="tier-filter">排序 <select id="sort-field"></select></label>
@@ -107,6 +108,6 @@
   </dialog>
   <div class="sr-only" id="announce" role="status"></div>
   <p class="toast" id="toast" role="alert" hidden></p>
-  <script type="module" src="./js/app.js?v=4"></script>
+  <script type="module" src="./js/app.js?v=5"></script>
 </body>
 </html>
