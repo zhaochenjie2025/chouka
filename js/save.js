@@ -1,9 +1,9 @@
-import { DEFAULT_FORMATION, FORMATIONS, GAME, grantLevelMilestones, TIERS, validLineup } from './rules.js?v=7';
-import { PACKS } from './packs.js?v=7';
-import { DEFAULT_REVEAL_STYLE, REVEAL_STYLES } from './clues.js?v=7';
+import { DEFAULT_FORMATION, FORMATIONS, GAME, grantLevelMilestones, settleExperience, TIERS, validLineup } from './rules.js?v=8';
+import { PACKS } from './packs.js?v=8';
+import { DEFAULT_REVEAL_STYLE, REVEAL_STYLES } from './clues.js?v=8';
 
 export const SAVE_KEY = 'touchline-cards.save';
-const VERSION = 6;
+const VERSION = 7;
 const int = (value, fallback = 0, minimum = 0) => Number.isSafeInteger(value) && value >= minimum ? value : fallback;
 const record = value => value !== null && typeof value === 'object' && !Array.isArray(value);
 const cardId = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -12,7 +12,7 @@ export function freshSave(now = Date.now()) {
   return {
     version: VERSION, revision: 0, rewardAnchor: now,
     inventory: { ...packCounts(), normal: GAME.initialStock }, level: 1, xp: 0, pendingLevelRewards: {}, levelMilestones:{},lastRound: null, lastTimedReward:null,
-    owned: {}, team: { formation: DEFAULT_FORMATION, lineups:{} }, reduceMotion: false, revealStyle:DEFAULT_REVEAL_STYLE
+    owned: {}, favorites:[], team: { formation: DEFAULT_FORMATION, lineups:{} }, reduceMotion: false, revealStyle:DEFAULT_REVEAL_STYLE
   };
 }
 
@@ -37,7 +37,7 @@ function readTimedReward(reward) {
 }
 
 function migrate(saved) {
-  if (!record(saved) || ![1,2,3,4,5,VERSION].includes(saved.version)) throw new Error('存档格式无法读取，请保留当前浏览器数据。');
+  if (!record(saved) || ![1,2,3,4,5,6,VERSION].includes(saved.version)) throw new Error('存档格式无法读取，请保留当前浏览器数据。');
   if (saved.version === 1) {
     return {
       ...saved, version: VERSION, rewardAnchor: saved.rewardAnchor ?? saved.lastClaimAt,
@@ -77,11 +77,12 @@ function loadSave(storage,players) {
     levelMilestones,
     lastRound: readRound(saved.lastRound),
     lastTimedReward:readTimedReward(saved.lastTimedReward),
+    favorites:Array.isArray(saved.favorites)?[...new Set(saved.favorites.filter(id=>typeof id==='string' && Object.hasOwn(owned,id)))]:[],
     level: int(saved.level,1,1), xp: int(saved.xp), owned, team:{formation,lineups},reduceMotion: saved.reduceMotion===true,
     revealStyle:Object.hasOwn(REVEAL_STYLES,saved.revealStyle)?saved.revealStyle:DEFAULT_REVEAL_STYLE
   };
   const backfilled=grantLevelMilestones(state);
-  return {state,needsWrite:stored.version!==VERSION || backfilled.length>0 ||
+  return {state,legacyVersion:stored.version<VERSION,needsWrite:stored.version!==VERSION || backfilled.length>0 ||
     JSON.stringify(saved.team)!==JSON.stringify(state.team) || saved.revealStyle!==state.revealStyle};
 }
 
@@ -89,9 +90,10 @@ export function readSave(storage=localStorage,players) {
   return loadSave(storage,players).state;
 }
 
-export async function transact(update,players) {
+export async function transact(update,players,pools) {
   function apply() {
-    const {state:next,needsWrite}=loadSave(localStorage,players);
+    const {state:next,needsWrite,legacyVersion}=loadSave(localStorage,players);
+    if (legacyVersion) settleExperience(next,pools);
     const value = update(next);
     if (value !== null || needsWrite) {
       next.revision++;

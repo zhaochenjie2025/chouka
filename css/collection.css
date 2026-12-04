@@ -19,7 +19,24 @@ html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
 .stadium .rewards .recent-reward{display:flex;width:max-content;max-width:100%;color:#d1e3e9;margin-top:1px}
 .stadium .rewards .recent-reward:hover{color:var(--accent)}
 .stadium .album-toolbar{justify-content:flex-start;flex-wrap:wrap;gap:10px 20px}
-.stadium .album .collectible button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.stadium .album .collectible{position:relative}
+.stadium .album .collectible [data-player]{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.album-views{display:flex;gap:8px;margin-top:16px}
+.album-views button{padding:7px 12px;min-height:40px;border:1px solid var(--line);border-radius:4px;background:#111e28;color:#c9d5dd;font-size:.83rem;font-weight:750}
+.album-views button:hover,.album-views [aria-pressed=true]{color:var(--accent);border-color:#829a53;background:#28361d}
+.album-search{display:flex;align-items:stretch;min-width:0;width:min(100%,344px);border:1px solid #425260;border-radius:4px;background:#15212b}
+.album-search:focus-within{border-color:var(--focus)}
+.album-search input{flex:1;min-width:0;min-height:40px;padding:6px 10px;color:var(--ink);background:none;border:0;font:inherit;font-size:.86rem}
+.album-search input::placeholder{color:var(--muted);opacity:1}
+.album-search input::-webkit-search-cancel-button{display:none}
+.album-search .text-button{padding:0 9px;color:var(--accent);white-space:nowrap}
+.album-message{margin-top:22px}
+.stadium .favorite-button{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;padding:0;border:1px solid #61716f;border-radius:4px;background:#0d151eea;color:#d8e2e7}
+.stadium .collectible .favorite-button{position:absolute;right:7px;top:43px;z-index:2}
+.stadium .favorite-button:hover,.stadium .favorite-button[aria-pressed=true]{color:var(--accent);border-color:#9faa5d}
+.favorite-button .icon{width:20px;height:20px}
+.favorite-button[aria-pressed=true] .icon{fill:currentColor}
+.detail-title{display:flex;align-items:center;gap:10px}
 .album-empty{display:grid;gap:15px;justify-items:center;text-align:center;padding:38px 18px;border:1px solid var(--line);border-radius:5px;margin-top:20px;background:var(--panel);color:var(--muted)}
 .album-empty a{min-height:42px}
 .timed-reward .section-tag{justify-content:center}
@@ -47,6 +64,7 @@ html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
   .pack-picker select{width:150px}
   .stadium .album-toolbar{gap:8px 10px}
   .stadium .album-toolbar select{padding-inline:6px}
+  .album-search{width:100%}
   .award-grid{gap:8px 4px}
   .award-tile{font-size:.62rem}
   .timed-reward{padding-inline:13px}

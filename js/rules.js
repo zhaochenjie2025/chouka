@@ -1,13 +1,11 @@
-import { LEVEL_MILESTONE, matchesTheme, PACKS, TIMED_REWARD } from './packs.js?v=7';
+import { LEVEL_MILESTONE, matchesTheme, PACKS, PROGRESSION, TIMED_REWARD } from './packs.js?v=8';
 
 export const TIERS = ['N', 'R', 'SR', 'SSR', 'UR'];
 export const XP = { N: 1, R: 2, SR: 4, SSR: 10, UR: 25 };
-const BASE_RATES = { N: 70, R: 25, SR: 4.994, SSR: .005, UR: .001 };
 
 export const GAME = {
   initialStock: 30,
-  batchSize: 10, firstXP: 20, xpStep: 5,
-  maxXP: 100, rarityStep: .02, maxRarityBoost: 1, teamSize: 11, maxAttribute: 100
+  batchSize: 10, rarityStep: .02, maxRarityBoost: 1, teamSize: 11, maxAttribute: 100
 };
 export const ATTRIBUTES = ['速度', '射门', '传球', '盘带', '防守', '身体'];
 export const POSITIONS = {
@@ -57,10 +55,6 @@ export const FORMATIONS = Object.fromEntries(Object.entries(patterns).map(([name
 ]));
 export const DEFAULT_FORMATION = '4-3-3';
 
-export function experienceNeeded(level) {
-  return Math.min(GAME.maxXP, GAME.firstXP + (level - 1) * GAME.xpStep);
-}
-
 export function packPools(cards,today=new Date()) {
   const enabled = [...cards].filter(card=>card.enabled);
   return Object.fromEntries(Object.entries(PACKS).map(([id,config])=>{
@@ -71,7 +65,7 @@ export function packPools(cards,today=new Date()) {
 }
 
 export function probabilities(level, pack, pool) {
-  const {minimum='N',rates=BASE_RATES}=PACKS[pack];
+  const {minimum='N',rates=PACKS.normal.rates,urCap=PACKS.normal.urCap}=PACKS[pack];
   const allowed=TIERS.slice(TIERS.indexOf(minimum));
   const lowest=pool?allowed.find(tier=>pool[tier].length):minimum;
   const result=Object.fromEntries(TIERS.map(tier=>[tier,0]));
@@ -81,13 +75,17 @@ export function probabilities(level, pack, pool) {
   if (configured.some(rate=>!Number.isFinite(rate) || rate<0) || Math.abs(total-100)>1e-8) {
     throw new Error('卡包概率总和须为 100%：'+PACKS[pack].name);
   }
-  const boost=Math.min(GAME.maxRarityBoost,Math.max(0,level-1)*GAME.rarityStep);
+  const levels=Math.max(0,level-1);
+  const boost=Math.min(GAME.maxRarityBoost,levels*GAME.rarityStep);
   const chances=Object.fromEntries(allowed.map((tier,index)=>[tier,configured[index]]));
-  for (const tier of ['SSR','UR']) {
-    if (!allowed.includes(tier) || tier===minimum) continue;
-    const extra=chances[tier]*boost;
+  if (!Number.isFinite(urCap) || urCap<chances.UR) throw new Error('UR 概率上限无效：'+PACKS[pack].name);
+  const urRate=level>=PROGRESSION.urCapLevel?urCap:chances.UR+(urCap-chances.UR)*levels/(PROGRESSION.urCapLevel-1);
+  chances[minimum]-=urRate-chances.UR;
+  chances.UR=urRate;
+  if (minimum!=='SSR') {
+    const extra=chances.SSR*boost;
     chances[minimum]-=extra;
-    chances[tier]+=extra;
+    chances.SSR+=extra;
   }
   if (chances[minimum]<0) throw new Error('卡包最低档概率不足以支付等级加成：'+PACKS[pack].name);
   for (const tier of allowed) result[pool && !pool[tier].length?lowest:tier]+=chances[tier];
@@ -166,10 +164,19 @@ export function claimLevelRewards(state) {
   return {rewards,milestones};
 }
 
-function levelReward(pools,random) {
+export function settleExperience(state,pools,random=Math.random) {
+  const before=state.level;
+  const gained=Math.floor(state.xp/PROGRESSION.xpPerLevel);
+  if (!gained) return [];
+  state.xp%=PROGRESSION.xpPerLevel;
   const choices=Object.entries(PACKS).filter(([id,pack])=>pack.weight>0 && canDistribute(id,pools))
     .map(([id,pack])=>[id,pack.weight]);
-  return weightedPack(choices,random);
+  for (let index=0;index<gained;index++) {
+    const reward=weightedPack(choices,random);
+    state.pendingLevelRewards[reward]=(state.pendingLevelRewards[reward]||0)+1;
+  }
+  state.level+=gained;
+  return grantLevelMilestones(state,before);
 }
 
 export function openPacks(state, pack, count, pools, random = Math.random, rewardRandom = random) {
@@ -177,6 +184,7 @@ export function openPacks(state, pack, count, pools, random = Math.random, rewar
   if (!pool || ![1,GAME.batchSize].includes(count) || state.inventory[pack] < count || !TIERS.some(tier=>pool[tier].length)) return null;
   state.inventory[pack] -= count;
   const cards = [];
+  const milestones = [];
   const before = state.level;
   for (let index = 0; index < count; index++) {
     const chances = probabilities(state.level,pack,pool);
@@ -189,16 +197,11 @@ export function openPacks(state, pack, count, pools, random = Math.random, rewar
     state.owned[player.id] = (state.owned[player.id] || 0) + 1;
     const xp = XP[rarity];
     state.xp += xp;
-    while (state.xp >= experienceNeeded(state.level)) {
-      state.xp -= experienceNeeded(state.level);
-      state.level++;
-      const reward = levelReward(pools,rewardRandom);
-      state.pendingLevelRewards[reward] = (state.pendingLevelRewards[reward] || 0) + 1;
-    }
+    milestones.push(...settleExperience(state,pools,rewardRandom));
     cards.push({player,isNew,xp});
   }
   const round = {
-    pack, levels:state.level-before,milestones:grantLevelMilestones(state,before),
+    pack, levels:state.level-before,milestones,
     cards:cards.map(({player,xp,isNew})=>({id:player.id,rarity:player.rarity,xp,isNew}))
   };
   state.lastRound = round;

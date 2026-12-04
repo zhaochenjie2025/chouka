@@ -1,5 +1,5 @@
-import { PACKS } from './packs.js?v=7';
-import { escapeHTML, packWrapper } from './cards.js?v=7';
+import { PACKS } from './packs.js?v=8';
+import { escapeHTML, packWrapper } from './cards.js?v=8';
 
 function awardIcons(id,icons,index,motion) {
   return `<li class="award-tile${motion?' award-flip':''}" style="--sequence:${index}">

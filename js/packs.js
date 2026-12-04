@@ -1,11 +1,13 @@
-import { THEMES } from './themes.js?v=7';
-import { ageAt } from './profile.js?v=7';
+import { THEMES } from './themes.js?v=8';
+import { ageAt } from './profile.js?v=8';
+
+export const PROGRESSION = {xpPerLevel:15, urCapLevel:51};
 
 export const PACKS = {
-  normal: {name:'普通包', label:'STANDARD PACK', skin:'normal', group:'普通包', weight:52},
-  guaranteedR: {name:'R 保底包', label:'R GUARANTEED', skin:'cyan', group:'保底包', minimum:'R', rates:{R:84,SR:15.7,SSR:.29,UR:.01}, weight:13},
-  guaranteed: {name:'SR 保底包', label:'SR GUARANTEED', skin:'violet', group:'保底包', minimum:'SR', rates:{SR:95,SSR:4.95,UR:.05}, weight:6},
-  guaranteedSSR: {name:'SSR 保底包', label:'SSR GUARANTEED', skin:'gold', group:'保底包', minimum:'SSR', rates:{SSR:95,UR:5}, weight:1},
+  normal: {name:'普通包', label:'STANDARD PACK', skin:'normal', group:'普通包', rates:{N:70,R:25,SR:4.994,SSR:.005,UR:.001}, urCap:.10, weight:52},
+  guaranteedR: {name:'R 保底包', label:'R GUARANTEED', skin:'cyan', group:'保底包', minimum:'R', rates:{R:84,SR:15.7,SSR:.29,UR:.01}, urCap:.20, weight:13},
+  guaranteed: {name:'SR 保底包', label:'SR GUARANTEED', skin:'violet', group:'保底包', minimum:'SR', rates:{SR:95,SSR:4.95,UR:.05}, urCap:.50, weight:6},
+  guaranteedSSR: {name:'SSR 保底包', label:'SSR GUARANTEED', skin:'gold', group:'保底包', minimum:'SSR', rates:{SSR:95,UR:5}, urCap:10, weight:1},
   ...Object.fromEntries(Object.entries(THEMES).map(([id,config])=>[id,{...config,group:'主题包'}]))
 };
 

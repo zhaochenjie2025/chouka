@@ -1,14 +1,14 @@
-import { icons, radar } from './art.js?v=7';
-import { cardArt, escapeHTML, packSealLayers, packWrapper, pad, readPlayers } from './cards.js?v=7';
-import { claimLevelRewards, claimReward, experienceNeeded, FORMATIONS, GAME, openPacks, packPools, pendingMilestones, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=7';
-import { LEVEL_MILESTONE, PACKS, PACKS_PER_BATCH, TIMED_REWARD } from './packs.js?v=7';
-import { SAVE_KEY, readSave, transact } from './save.js?v=7';
-import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js?v=7';
-import { createReveal } from './reveal.js?v=7';
-import { REVEAL_STYLES } from './clues.js?v=7';
-import { sortCollection, sortOptions } from './album.js?v=7';
-import { ageAt } from './profile.js?v=7';
-import { renderTimedReward } from './timed-rewards.js?v=7';
+import { icons, radar } from './art.js?v=8';
+import { cardArt, escapeHTML, packSealLayers, packWrapper, pad, readPlayers } from './cards.js?v=8';
+import { claimLevelRewards, claimReward, FORMATIONS, GAME, openPacks, packPools, pendingMilestones, POSITIONS, power, probabilities, rewardStatus, TIERS } from './rules.js?v=8';
+import { LEVEL_MILESTONE, PACKS, PACKS_PER_BATCH, PROGRESSION, TIMED_REWARD } from './packs.js?v=8';
+import { SAVE_KEY, readSave, transact } from './save.js?v=8';
+import { lineupChoices, lineupDialog, renderPitch, setLineupCard } from './lineup.js?v=8';
+import { createReveal } from './reveal.js?v=8';
+import { REVEAL_STYLES } from './clues.js?v=8';
+import { matchesSearch, searchTerm, sortCollection, sortOptions } from './album.js?v=8';
+import { ageAt } from './profile.js?v=8';
+import { renderTimedReward } from './timed-rewards.js?v=8';
 
 const get = id => document.getElementById(id);
 const actions = action => [...document.querySelectorAll('[data-action="'+action+'"]')];
@@ -18,10 +18,12 @@ const announce = get('announce');
 const systemMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const packTrigger = document.querySelector('.pack-trigger');
 const numberFormat = new Intl.NumberFormat('zh-CN',{maximumFractionDigits:8});
+const urFormat = new Intl.NumberFormat('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:8});
 const routes = { opening:['opening','opening-odds'], collection:['collection'], lineup:['lineup'] };
 let state, players, pools, focusedBeforeDialog, toastTimer, spotContext;
 let pack = 'normal';
 let rarityFilter = 'all';
+let albumView = 'owned';
 let inventorySignature, timedResult, awardBatch, poolDate, previewStyle;
 let busy = false;
 let drag = null;
@@ -57,14 +59,42 @@ function showDialog(mode='standard') {
 }
 const reveal = createReveal({dialog,bodySlot,announce,icons,packWrapper,showDialog,reduceMotion});
 
+function favoriteButton(card) {
+  return `<button type="button" class="favorite-button" data-action="favorite" data-id="${card.id}" aria-label="收藏${escapeHTML(card.name)}" aria-pressed="${state.favorites.includes(card.id)}">${icons.star}</button>`;
+}
+
+async function toggleFavorite(button) {
+  const id=button.dataset.id;
+  const desired=button.getAttribute('aria-pressed')!=='true';
+  const hadFocus=document.activeElement===button;
+  const result=await update(save=>{
+    if (!Object.hasOwn(save.owned,id) || !players.has(id) || save.favorites.includes(id)===desired) return null;
+    save.favorites=desired?[...save.favorites,id]:save.favorites.filter(favorite=>favorite!==id);
+    return true;
+  });
+  if (result && hadFocus && !button.isConnected) {
+    (get('card-grid').querySelector('[data-action=favorite][data-id="'+id+'"]') || get('album-search')).focus({preventScroll:true});
+  }
+}
+
 function renderCollection() {
   const owned = [...players.values()].filter(card=>Object.hasOwn(state.owned,card.id));
-  get('album-empty').hidden=Boolean(owned.length);
-  get('album-toolbar').hidden=!owned.length;
+  const search=get('album-search').value;
+  const term=searchTerm(search);
+  const scope=albumView==='favorites'?owned.filter(card=>state.favorites.includes(card.id)):owned;
+  const noCards=!owned.length && albumView==='owned' && !term && rarityFilter==='all';
+  get('album-empty').hidden=!noCards;
+  actions('clear-search')[0].hidden=!search;
+  for (const button of document.querySelectorAll('[data-album-view]')) {
+    button.setAttribute('aria-pressed',String(button.dataset.albumView===albumView));
+  }
   const field=get('sort-field').value;
   get('sort-direction-label').hidden=field==='position';
-  const eligible=owned.filter(card=>rarityFilter==='all' || card.rarity===rarityFilter);
+  const eligible=scope.filter(card=>(rarityFilter==='all' || card.rarity===rarityFilter) && matchesSearch(card,term));
   const cards = sortCollection(eligible,field,get('sort-direction').value);
+  const message=get('album-message');
+  message.hidden=noCards || Boolean(cards.length);
+  message.textContent=message.hidden?'':albumView==='favorites' && !scope.length?'暂无收藏':'未找到匹配的球员';
   get('card-grid').innerHTML = cards.map(card=>{
     const count = state.owned[card.id] || 0;
     const age=ageAt(card);
@@ -72,8 +102,8 @@ function renderCollection() {
       field!=='rating' && field!=='position'?' · '+(card.attributes[field]??'未知'):'';
     return `<article class="collectible" data-rarity="${card.rarity}"><button type="button" data-player="${card.id}">
       ${cardArt(card)}<span class="card-caption"><b>${escapeHTML(card.name)}</b><small>${escapeHTML(card.country)} · ${POSITIONS[card.mainPosition]} · 持有 ${count} 张${sortValue}${card.enabled?'':' · 已停发'}</small></span>
-    </button></article>`;
-  }).join('') || (owned.length?'<p class="empty-list">此稀有度暂无已收藏卡牌。</p>':'');
+    </button>${favoriteButton(card)}</article>`;
+  }).join('');
 }
 
 function renderPackChoices() {
@@ -92,8 +122,8 @@ function renderPackChoices() {
 
 function renderStatus(now=Date.now()) {
   for (const element of document.querySelectorAll('[data-level]')) element.textContent = pad(state.level);
-  get('xp').textContent = state.xp+' / '+experienceNeeded(state.level)+' XP';
-  get('xp-bar').max = experienceNeeded(state.level);
+  get('xp').textContent = state.xp+' / '+PROGRESSION.xpPerLevel+' XP';
+  get('xp-bar').max = PROGRESSION.xpPerLevel;
   get('xp-bar').value = state.xp;
   const {name,description} = PACKS[pack];
   packTrigger.setAttribute('aria-label','点击或横拖卡包撕开'+name);
@@ -106,7 +136,7 @@ function renderStatus(now=Date.now()) {
   }
   renderPackChoices();
   const chances = probabilities(state.level,pack,pools[pack]);
-  get('odds').innerHTML = TIERS.map(tier=>`<div data-rarity="${tier}"><dt>${tier}</dt><dd>${numberFormat.format(chances[tier])}%</dd></div>`).join('');
+  get('odds').innerHTML = TIERS.map(tier=>`<div data-rarity="${tier}"><dt>${tier}</dt><dd>${(tier==='UR' && chances[tier]>0?urFormat:numberFormat).format(chances[tier])}%</dd></div>`).join('');
   get('odds-title').textContent = name+' · LV.'+pad(state.level);
   get('theme-detail').hidden = !description;
   const temporarilyPaused=description && (!PACKS[pack].enabled || !(pools[pack].N.length || pools[pack].R.length));
@@ -149,6 +179,9 @@ function renderRewards(now=Date.now()) {
 function refresh() {
   renderStatus();
   renderCollection();
+  for (const button of bodySlot.querySelectorAll('[data-action=favorite]')) {
+    button.setAttribute('aria-pressed',String(state.favorites.includes(button.dataset.id)));
+  }
   renderPitch(state,players);
   document.documentElement.classList.toggle('reduce-motion',reduceMotion());
 }
@@ -174,7 +207,7 @@ async function update(mutation) {
   busy = true;
   renderRewards();
   try {
-    const result = await transact(mutation,players);
+    const result = await transact(mutation,players,pools);
     state = result.state;
     refresh();
     return result.value;
@@ -219,8 +252,8 @@ function progressDialog(focusMotion=false) {
   const {interval,pack}=LEVEL_MILESTONE;
   const pending=milestoneRows(pendingMilestones(state));
   bodySlot.innerHTML = `<section class="dialog-pad"><h2 id="dialog-title">收藏者等级</h2><p>每升一级随机获得 1 个待领取卡包。每达到 ${interval} 的倍数等级，再获得 1 个待领取的${escapeHTML(PACKS[pack].name)}。</p>
-    <div class="level-summary"><strong>LV.${pad(state.level)}</strong><span>${state.xp} / ${experienceNeeded(state.level)} XP</span></div>
-    <progress aria-label="当前经验" max="${experienceNeeded(state.level)}" value="${state.xp}"></progress>
+    <div class="level-summary"><strong>LV.${pad(state.level)}</strong><span>${state.xp} / ${PROGRESSION.xpPerLevel} XP</span></div>
+    <progress aria-label="当前经验" max="${PROGRESSION.xpPerLevel}" value="${state.xp}"></progress>
     <p class="level-pending">待领取卡包 × ${rewardCount()}</p>
     ${pending?'<dl class="claim-list">'+pending+'</dl>':''}
     <button type="button" class="secondary" data-action="claim-level" ${rewardCount()?'':'hidden'}>领取升级奖励</button>
@@ -236,7 +269,7 @@ function renderDetails(card,{onPitch=false}={}) {
   const other = card.otherPositions.filter(position=>position!==card.mainPosition).map(position=>POSITIONS[position]);
   const back = onPitch ? 'return-lineup' : reveal.active ? 'return-result' : null;
   bodySlot.innerHTML = `<div class="detail">${cardArt(card,false,{eager:true})}<div class="detail-copy">
-    <p class="section-tag">${card.rarity} / NO. ${pad(card.number)}</p><h2 id="dialog-title">${escapeHTML(card.name)}</h2>
+    <p class="section-tag">${card.rarity} / NO. ${pad(card.number)}</p><div class="detail-title"><h2 id="dialog-title">${escapeHTML(card.name)}</h2>${count && !reveal.preview?favoriteButton(card):''}</div>
     ${card.latin?'<p class="roman">'+escapeHTML(card.latin)+'</p>':''}
     <p class="metadata">${escapeHTML(card.country)} · ${POSITIONS[card.mainPosition]} · ${age===null?'年龄未知':age+' 岁'}${card.fictional?' · 虚构球员':''}${reveal.preview?'':' · 持有 '+count+' 张'}${card.enabled?'':' · 已停发'}</p>
     ${other.length?'<p class="metadata">其他位置 '+other.join('、')+'</p>':''}
@@ -288,6 +321,12 @@ async function collectLevelRewards() {
 }
 
 const commands = {
+  favorite:toggleFavorite,
+  'clear-search':()=>{
+    get('album-search').value='';
+    renderCollection();
+    get('album-search').focus();
+  },
   open: () => openSelected(1),
   batch: () => openSelected(GAME.batchSize),
   preview: () => {previewStyle=state.revealStyle;showPreview();},
@@ -343,6 +382,9 @@ function bindControls() {
     } else if (button.dataset.pack) {
       pack=button.dataset.pack;
       renderStatus();
+    } else if (button.dataset.albumView) {
+      albumView=button.dataset.albumView;
+      renderCollection();
     } else if (player) {
       renderDetails(players.get(player));
     } else if (spot) {
@@ -351,6 +393,7 @@ function bindControls() {
       await update(save=>{save.team.formation=formation;return true;});
     }
   });
+  get('album-search').addEventListener('input',renderCollection);
   document.addEventListener('change',async event=>{
     if (event.target.id==='rarity-filter') {
       rarityFilter=event.target.value;
@@ -378,6 +421,7 @@ function bindControls() {
     if (spot) document.querySelector('[data-spot="'+spot+'"]')?.focus();
     else if (focusedBeforeDialog?.isConnected && !focusedBeforeDialog.hidden && !focusedBeforeDialog.disabled) focusedBeforeDialog.focus();
     else if (!get('opening').hidden) get('pack-picker').focus();
+    else if (!get('collection').hidden) get('album-search').focus();
   });
   dialog.addEventListener('cancel',event=>{
     if (!reveal.animating) return;
@@ -472,7 +516,7 @@ async function start() {
     if (!response.ok) throw new Error('无法读取 players.json。');
     players=readPlayers(await response.json());
     updatePools(Date.now());
-    ({state}=await transact(()=>null,players));
+    ({state}=await transact(()=>null,players,pools));
     for (const node of document.querySelectorAll('[data-icon]')) node.innerHTML=icons[node.dataset.icon];
     get('sort-field').innerHTML=sortOptions([...players.values()]).map(([field,label])=>`<option value="${field}">${label}</option>`).join('');
     get('reveal-style').innerHTML=effectOptions;

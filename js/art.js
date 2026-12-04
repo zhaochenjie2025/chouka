@@ -1,9 +1,10 @@
-import { ATTRIBUTES } from "./rules.js?v=7";
+import { ATTRIBUTES } from "./rules.js?v=8";
 
 function svg(body){
   return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+body+'</svg>';
 }
 export const icons={
+  star:svg('<path d="m12 2.8 2.8 5.7 6.3.9-4.6 4.4 1.1 6.3-5.6-3-5.6 3 1.1-6.3-4.6-4.4 6.3-.9z"/>'),
   ball:svg('<circle cx="12" cy="12" r="9.3"/><path d="m12 7.5 4.3 3.2-1.6 4.9H9.3l-1.6-4.9L12 7.5Zm0 0V2.7m4.3 8 4.6-1.6m-6.2 6.5 3.1 3.9m-8.5-3.9-3.1 3.9m1.5-8.8L3.1 9.1"/>'),
   lock:svg('<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/>'),
   clock:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),

@@ -1,7 +1,16 @@
-import { POSITION_GROUPS } from './themes.js?v=7';
-import { ageAt, ATTRIBUTE_FIELDS } from './profile.js?v=7';
+import { POSITION_GROUPS } from './themes.js?v=8';
+import { ageAt, ATTRIBUTE_FIELDS } from './profile.js?v=8';
 
 const positionGroups=new Map(Object.values(POSITION_GROUPS).flatMap(({positions},index)=>positions.map(position=>[position,index])));
+export const searchTerm = value => value.trim().normalize('NFKC').toLowerCase();
+
+export function matchesSearch(card,term) {
+  if (!term) return true;
+  const aliases=[card.alias,card.aliases].flat();
+  return [card.name,card.latin,card.country,card.club,...aliases].some(value=>
+    typeof value==='string' && searchTerm(value).includes(term)
+  );
+}
 export const sortOptions = cards=>[
   ['rating','总评'],...ATTRIBUTE_FIELDS.filter(([field])=>cards.some(card=>Number.isFinite(card.attributes[field]))),
   ['age','年龄'],['position','主位置']

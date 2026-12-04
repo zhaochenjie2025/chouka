@@ -8,7 +8,7 @@
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/stadium.css?v=5">
   <link rel="stylesheet" href="./css/site.css?v=6">
-  <link rel="stylesheet" href="./css/collection.css?v=4">
+  <link rel="stylesheet" href="./css/collection.css?v=8">
   <link rel="stylesheet" href="./css/reveal.css?v=6">
   <link rel="stylesheet" href="./css/clues.css?v=7">
 </head>
@@ -61,8 +61,8 @@
           </div>
           <div class="status-block level-rewards">
             <p class="status-label"><span data-icon="trend"></span>等级与奖励</p>
-            <div class="xp-values"><b>LV.<span data-level>01</span></b><span id="xp">0 / 20 XP</span></div>
-            <progress id="xp-bar" aria-label="等级经验进度" value="0" max="20"></progress>
+            <div class="xp-values"><b>LV.<span data-level>01</span></b><span id="xp"></span></div>
+            <progress id="xp-bar" aria-label="等级经验进度" value="0"></progress>
             <p class="level-pending" id="level-pending">待领取卡包 × 0</p>
             <button type="button" class="text-button milestone-link" id="milestone-link" data-action="progress" hidden></button>
             <button type="button" class="text-button" data-action="claim-level" hidden>领取升级奖励</button>
@@ -76,12 +76,18 @@
     </section>
     <section class="page wrap album" id="collection" aria-labelledby="album-title" hidden>
       <header class="album-heading"><div><p class="section-tag">THE COLLECTION</p><h1 id="album-title">球员图鉴</h1></div></header>
+      <div class="album-views" role="group" aria-label="图鉴范围">
+        <button type="button" data-album-view="owned" aria-pressed="true">全部已获得</button>
+        <button type="button" data-album-view="favorites" aria-pressed="false">我的收藏</button>
+      </div>
       <div class="album-toolbar" id="album-toolbar">
+        <div class="album-search"><label class="sr-only" for="album-search">搜索球员</label><input type="search" id="album-search" placeholder="搜索姓名、国籍或俱乐部" autocomplete="off"><button type="button" class="text-button" data-action="clear-search" aria-label="清空搜索" hidden>清空</button></div>
         <label class="tier-filter">稀有度 <select id="rarity-filter"><option value="all">全部</option><option>N</option><option>R</option><option>SR</option><option>SSR</option><option>UR</option></select></label>
         <label class="tier-filter">排序 <select id="sort-field"></select></label>
         <label class="tier-filter" id="sort-direction-label">顺序 <select id="sort-direction"><option value="desc">降序</option><option value="asc">升序</option></select></label>
       </div>
       <div class="album-empty" id="album-empty" hidden><p>还没有收藏球员卡。</p><a class="primary" href="#opening">去开包 <span data-icon="arrow"></span></a></div>
+      <p class="empty-list album-message" id="album-message" role="status" hidden></p>
       <div id="card-grid" class="card-grid"></div>
     </section>
     <section class="page wrap lineup" id="lineup" aria-labelledby="lineup-title" hidden>
@@ -109,6 +115,6 @@
   </dialog>
   <div class="sr-only" id="announce" role="status"></div>
   <p class="toast" id="toast" role="alert" hidden></p>
-  <script type="module" src="./js/app.js?v=7"></script>
+  <script type="module" src="./js/app.js?v=8"></script>
 </body>
 </html>
