@@ -2,12 +2,13 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="theme-color" content="#0a1017">
   <title>看台藏卡 · 夜场赛场</title>
   <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="./css/stadium.css">
-  <link rel="stylesheet" href="./css/site.css?v=3">
+  <link rel="stylesheet" href="./css/site.css?v=4">
+  <link rel="stylesheet" href="./css/collection.css?v=4">
   <link rel="stylesheet" href="./css/reveal.css?v=3">
 </head>
 <body class="stadium">
@@ -15,9 +16,6 @@
   <header class="site-head">
     <div class="wrap header-inner">
       <a class="brand" href="#opening" aria-label="看台藏卡，前往开包"><span class="brand-mark" data-icon="ball"></span><span><strong>看台藏卡</strong><small>TOUCHLINE CARDS</small></span></a>
-      <nav aria-label="主导航">
-        <a href="#opening" aria-current="page">开包</a><a href="#collection">图鉴</a><a href="#lineup">最佳十一人</a>
-      </nav>
       <button type="button" class="level-badge" data-action="progress" aria-label="查看收藏者等级与设置" disabled>LV.<span data-level>01</span></button>
     </div>
   </header>
@@ -34,7 +32,7 @@
         </div>
         <div class="status-block pack-inventory">
           <p class="status-label"><span data-icon="layers"></span>卡包库存</p>
-          <div id="pack-inventory" class="inventory-list" role="group" aria-label="选择卡包"></div>
+          <div id="pack-inventory" class="inventory-list" role="group" aria-label="卡包库存"></div>
         </div>
         <div class="opening-center">
           <label class="pack-picker">选择卡包 <select id="pack-picker"></select></label>
@@ -57,6 +55,7 @@
             <p class="timer-value" id="clock">10:00</p>
             <p class="reward-help" id="reward-help">每 10 分钟可领取 20 包</p>
             <button type="button" class="text-button" id="claim" data-action="claim" hidden></button>
+            <button type="button" class="text-button recent-reward" id="recent-reward" data-action="reward-summary" hidden>查看最近领取</button>
           </div>
           <div class="status-block level-rewards">
             <p class="status-label"><span data-icon="trend"></span>等级与奖励</p>
@@ -74,12 +73,12 @@
     </section>
     <section class="page wrap album" id="collection" aria-labelledby="album-title" hidden>
       <header class="album-heading"><div><p class="section-tag">THE COLLECTION</p><h1 id="album-title">球员图鉴</h1></div><div class="collection-tally"><strong id="owned">00</strong><span id="total"></span></div></header>
-      <div class="album-toolbar">
-        <div class="filters" role="group" aria-label="筛选图鉴">
-          <button type="button" data-filter="all" aria-pressed="true">全部</button><button type="button" data-filter="owned" aria-pressed="false">已收集</button><button type="button" data-filter="locked" aria-pressed="false">未收集</button>
-        </div>
+      <div class="album-toolbar" id="album-toolbar">
         <label class="tier-filter">稀有度 <select id="rarity-filter"><option value="all">全部</option><option>N</option><option>R</option><option>SR</option><option>SSR</option><option>UR</option></select></label>
+        <label class="tier-filter">排序 <select id="sort-field"></select></label>
+        <label class="tier-filter" id="sort-direction-label">顺序 <select id="sort-direction"><option value="desc">降序</option><option value="asc">升序</option></select></label>
       </div>
+      <div class="album-empty" id="album-empty" hidden><p>还没有收藏球员卡。</p><a class="primary" href="#opening">去开包 <span data-icon="arrow"></span></a></div>
       <div id="card-grid" class="card-grid"></div>
     </section>
     <section class="page wrap lineup" id="lineup" aria-labelledby="lineup-title" hidden>
@@ -95,12 +94,19 @@
     </section>
   </main>
   <footer class="wrap site-foot"><span>看台藏卡</span><a href="./assets/CREDITS.md">画像与图片来源</a></footer>
+  <nav class="bottom-nav" aria-label="主导航">
+    <div class="bottom-nav-inner">
+      <a href="#opening" aria-current="page"><span data-icon="layers"></span>开包</a>
+      <a href="#collection"><span data-icon="cards"></span>图鉴</a>
+      <a href="#lineup"><span data-icon="formation"></span>最佳十一人</a>
+    </div>
+  </nav>
   <dialog id="game-dialog" aria-labelledby="dialog-title">
     <button type="button" class="dialog-close" data-action="close" aria-label="关闭" data-icon="close"></button>
     <div id="dialog-body"></div>
   </dialog>
   <div class="sr-only" id="announce" role="status"></div>
   <p class="toast" id="toast" role="alert" hidden></p>
-  <script type="module" src="./js/app.js?v=3"></script>
+  <script type="module" src="./js/app.js?v=4"></script>
 </body>
 </html>

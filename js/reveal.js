@@ -1,5 +1,5 @@
-import { PACKS } from './packs.js?v=3';
-import { cardArt, escapeHTML } from './cards.js?v=3';
+import { PACKS } from './packs.js?v=4';
+import { cardArt, escapeHTML } from './cards.js?v=4';
 
 const timing = {
   N:[220,445,670,985,380,560], R:[240,480,725,1120,410,640],

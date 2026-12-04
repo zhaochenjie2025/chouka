@@ -1,11 +1,11 @@
-import { matchesTheme, PACKS } from './packs.js?v=3';
+import { matchesTheme, PACKS, TIMED_REWARD } from './packs.js?v=4';
 
 export const TIERS = ['N', 'R', 'SR', 'SSR', 'UR'];
 export const XP = { N: 1, R: 2, SR: 4, SSR: 10, UR: 25 };
 const BASE_RATES = { N: 70, R: 25, SR: 4.994, SSR: .005, UR: .001 };
 
 export const GAME = {
-  initialStock: 30, rewardInterval: 10 * 60 * 1000, rewardPacks: 20, rewardLimit: 3,
+  initialStock: 30,
   batchSize: 10, firstXP: 20, xpStep: 5,
   maxXP: 100, rarityStep: .02, maxRarityBoost: 1, teamSize: 11, maxAttribute: 100
 };
@@ -45,11 +45,11 @@ export function experienceNeeded(level) {
   return Math.min(GAME.maxXP, GAME.firstXP + (level - 1) * GAME.xpStep);
 }
 
-export function packPools(cards) {
+export function packPools(cards,today=new Date()) {
   const enabled = [...cards].filter(card=>card.enabled);
   return Object.fromEntries(Object.entries(PACKS).map(([id,config])=>{
     const minimum = TIERS.indexOf(config.minimum || 'N');
-    const eligible = enabled.filter(card=>matchesTheme(card, config.filter));
+    const eligible = enabled.filter(card=>matchesTheme(card,config.filter,today));
     return [id,Object.fromEntries(TIERS.map((tier,index)=>[tier,index<minimum?[]:eligible.filter(card=>card.rarity===tier)]))];
   }));
 }
@@ -72,19 +72,46 @@ export function probabilities(level, pack, pool) {
 }
 
 export function rewardStatus(anchor, now = Date.now()) {
+  const {interval,limit}=TIMED_REWARD;
   const elapsed = Math.max(0, now - anchor);
-  const batches = Math.min(GAME.rewardLimit, Math.floor(elapsed / GAME.rewardInterval));
-  return { batches, wait: batches === GAME.rewardLimit ? 0 : GAME.rewardInterval - elapsed % GAME.rewardInterval };
+  const batches = Math.min(limit, Math.floor(elapsed / interval));
+  return { batches, wait: batches === limit ? 0 : interval - elapsed % interval };
 }
 
-export function claimReward(state, now = Date.now()) {
+function canDistribute(id,pools) {
+  const pack=PACKS[id];
+  if (!pack.filter) return true;
+  return pack.enabled && Boolean(pools[id].N.length || pools[id].R.length);
+}
+
+function weightedPack(choices,random) {
+  let roll=random()*choices.reduce((sum,[,weight])=>sum+weight,0);
+  return (choices.find(([,weight])=>(roll-=weight)<0) || choices.at(-1))[0];
+}
+
+export function claimReward(state,pools,now=Date.now(),random=Math.random) {
   const { batches } = rewardStatus(state.rewardAnchor, now);
-  const packs = batches * GAME.rewardPacks;
-  if (packs) {
-    state.inventory.normal += packs;
-    state.rewardAnchor = batches === GAME.rewardLimit ? now : state.rewardAnchor + batches * GAME.rewardInterval;
+  if (!batches) return null;
+  const {normal,themes,guaranteed,guaranteedWeights,limit,interval}=TIMED_REWARD;
+  const eligible=Object.keys(PACKS).filter(id=>PACKS[id].filter && canDistribute(id,pools));
+  const weights=Object.entries(guaranteedWeights).filter(([,weight])=>weight>0);
+  const awards=[];
+  for (let batch=0;batch<batches;batch++) {
+    let remaining=[];
+    const packs=[];
+    for (let index=0;index<themes;index++) {
+      if (!remaining.length) remaining=[...eligible];
+      const selected=remaining.length?remaining.splice(Math.floor(random()*remaining.length),1)[0]:'guaranteedR';
+      packs.push(selected);
+    }
+    for (let index=0;index<guaranteed;index++) packs.push(weightedPack(weights,random));
+    state.inventory.normal+=normal;
+    for (const id of packs) state.inventory[id]++;
+    awards.push({normal,packs});
   }
-  return packs;
+  state.rewardAnchor=batches===limit?now:state.rewardAnchor+batches*interval;
+  state.lastTimedReward={claimedAt:now,batches:awards};
+  return state.lastTimedReward;
 }
 
 export function claimLevelRewards(state) {
@@ -95,10 +122,10 @@ export function claimLevelRewards(state) {
   return rewards;
 }
 
-function levelReward(random) {
-  const choices = Object.entries(PACKS).filter(([,pack])=>pack.weight>0);
-  let roll = random()*choices.reduce((sum,[,pack])=>sum+pack.weight,0);
-  return (choices.find(([,pack])=>(roll-=pack.weight)<0) || choices.at(-1))[0];
+function levelReward(pools,random) {
+  const choices=Object.entries(PACKS).filter(([id,pack])=>pack.weight>0 && canDistribute(id,pools))
+    .map(([id,pack])=>[id,pack.weight]);
+  return weightedPack(choices,random);
 }
 
 export function openPacks(state, pack, count, pools, random = Math.random, rewardRandom = random) {
@@ -121,7 +148,7 @@ export function openPacks(state, pack, count, pools, random = Math.random, rewar
     while (state.xp >= experienceNeeded(state.level)) {
       state.xp -= experienceNeeded(state.level);
       state.level++;
-      const reward = levelReward(rewardRandom);
+      const reward = levelReward(pools,rewardRandom);
       state.pendingLevelRewards[reward] = (state.pendingLevelRewards[reward] || 0) + 1;
     }
     cards.push({player,isNew,xp});

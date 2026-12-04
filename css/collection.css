@@ -1,0 +1,54 @@
+body.stadium{--bottom-nav-space:68px;--safe-bottom:env(safe-area-inset-bottom,0px);padding-bottom:calc(var(--bottom-nav-space) + var(--safe-bottom) + 20px)}
+html{scroll-padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+.stadium .site-head .header-inner{grid-template-columns:minmax(0,1fr) auto}
+.stadium .bottom-nav{position:fixed;z-index:9;inset:auto 0 0;display:block;height:auto;padding:0 max(12px,env(safe-area-inset-right,0px)) var(--safe-bottom) max(12px,env(safe-area-inset-left,0px));background:#0c151cf5;border-top:1px solid #35484f;box-shadow:0 -10px 30px #060c1280}
+.bottom-nav-inner{height:var(--bottom-nav-space);width:min(100%,530px);margin:auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+.stadium .bottom-nav a{position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:4px;min-width:0;color:#c4d1d7;font-weight:750;font-size:.8rem;text-decoration:none}
+.stadium .bottom-nav a:hover{color:var(--accent)}
+.stadium .bottom-nav [aria-current]{color:var(--accent);background:linear-gradient(#b8df3921,transparent 95%)}
+.stadium .bottom-nav [aria-current]::after{content:"";position:absolute;height:2px;top:0;bottom:auto;left:22%;right:22%;background:var(--accent)}
+.bottom-nav .icon{width:20px;height:20px}
+.toast{bottom:calc(var(--bottom-nav-space) + var(--safe-bottom) + 12px)}
+.pack-inventory .inventory-list{display:block;max-height:238px;overflow:auto;overscroll-behavior:contain;scrollbar-color:#49616a #101920;margin-top:7px;padding:3px 5px 4px 3px}
+.inventory-group{padding-bottom:5px}
+.inventory-group+.inventory-group{margin-top:5px;border-top:1px solid var(--line);padding-top:6px}
+.inventory-group h3{color:#bdcbd1;font-size:.7rem;margin-bottom:5px}
+.inventory-group>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.inventory-group button{min-width:0}
+.pack-picker select{width:180px}
+.stadium .rewards .recent-reward{display:flex;width:max-content;max-width:100%;color:#d1e3e9;margin-top:1px}
+.stadium .rewards .recent-reward:hover{color:var(--accent)}
+.stadium .album-toolbar{justify-content:flex-start;flex-wrap:wrap;gap:10px 20px}
+.stadium .album .collectible button{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start}
+.album-empty{display:grid;gap:15px;justify-items:center;text-align:center;padding:38px 18px;border:1px solid var(--line);border-radius:5px;margin-top:20px;background:var(--panel);color:var(--muted)}
+.album-empty a{min-height:42px}
+.timed-reward .section-tag{justify-content:center}
+.timed-reward h2{text-align:center;padding:0;margin:5px 0 8px}
+.award-total{text-align:center;color:var(--accent);font-size:.9rem;font-weight:800}
+.award-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0;margin:16px 0 20px;gap:10px;list-style:none}
+.award-tile{display:grid;min-width:0;justify-items:center;align-content:start;gap:6px;text-align:center;font-size:.73rem;color:#dae6ea}
+.award-art{position:relative;display:grid;width:min(88px,100%);aspect-ratio:.72;perspective:460px}
+.stadium .award-art .pack{grid-area:1/1;width:100%;height:100%;aspect-ratio:auto;transform:none;gap:1px;backface-visibility:hidden}
+.stadium .award-art .pack-emblem{margin-bottom:13%}
+.stadium .award-art .pack-name{font-size:clamp(.48rem,1.4vw,.73rem);letter-spacing:0}
+.stadium .award-art .pack-en{display:none}
+.stadium .award-art .pack-count{font-size:.48rem}
+.award-back{grid-area:1/1;z-index:1;display:grid;place-items:center;color:var(--accent);border:1px solid #7c9656;border-radius:4px;background:repeating-linear-gradient(126deg,#233a2d 0 2px,#15242a 3px 10px);backface-visibility:hidden;transform:rotateY(180deg)}
+.award-back .icon{width:55%;height:auto}
+.award-flip .pack{animation:award-front .48s calc(80ms + var(--sequence) * 75ms) ease-out both}
+.award-flip .award-back{animation:award-back .48s calc(80ms + var(--sequence) * 75ms) ease-out both}
+.award-flip>span:last-child{animation:award-label .36s calc(250ms + var(--sequence) * 75ms) both}
+@keyframes award-front{from{transform:rotateY(-180deg)}to{transform:rotateY(0)}}
+@keyframes award-back{from{transform:rotateY(0)}to{transform:rotateY(180deg)}}
+@keyframes award-label{from{opacity:0}to{opacity:1}}
+@media(max-width:520px){
+  body.stadium{--bottom-nav-space:59px}
+  .bottom-nav .icon{width:19px;height:19px}
+  .pack-picker select{width:150px}
+  .stadium .album-toolbar{gap:8px 10px}
+  .stadium .album-toolbar select{padding-inline:6px}
+  .award-grid{gap:8px 4px}
+  .award-tile{font-size:.62rem}
+  .timed-reward{padding-inline:13px}
+  .stadium .timed-reward .scene-controls button{min-height:42px}
+}

@@ -1,4 +1,4 @@
-import { ATTRIBUTES } from "./rules.js?v=3";
+import { ATTRIBUTES } from "./rules.js?v=4";
 
 function svg(body){
   return '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">'+body+'</svg>';
@@ -8,6 +8,8 @@ export const icons={
   lock:svg('<rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v2"/>'),
   clock:svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   layers:svg('<path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5m-18 4 9 5 9-5"/>'),
+  cards:svg('<rect x="6" y="4" width="12" height="16" rx="2"/><path d="M3 17V8m18 8V7m-11 3h4m-4 4h4"/>'),
+  formation:svg('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v3m0 10v3M3 12h5m8 0h5"/><circle cx="12" cy="12" r="3"/>'),
   trend:svg('<path d="m3 16 6-6 4 4 7-8m-6 0h6v6"/>'),
   arrow:svg('<path d="M4 12h15m-6-6 6 6-6 6"/>'),
   sparkle:svg('<path d="M10 2c0 5-3 8-8 8 5 0 8 3 8 8 0-5 3-8 8-8-5 0-8-3-8-8Zm8 12c0 3-1 4-4 4 3 0 4 1 4 4 0-3 1-4 4-4-3 0-4-1-4-4Z"/>'),

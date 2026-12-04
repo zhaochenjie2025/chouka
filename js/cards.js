@@ -1,6 +1,7 @@
-import { icons } from './art.js?v=3';
-import { ATTRIBUTES, GAME, POSITIONS, TIERS } from './rules.js?v=3';
-import { PACKS } from './packs.js?v=3';
+import { icons } from './art.js?v=4';
+import { ATTRIBUTES, GAME, POSITIONS, TIERS } from './rules.js?v=4';
+import { PACKS } from './packs.js?v=4';
+import { ATTRIBUTE_FIELDS, FIELD_ATTRIBUTES, validBirthDate } from './profile.js?v=4';
 
 const entities = {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'};
 export const escapeHTML = value => String(value).replace(/[&<>"']/g, character => entities[character]);
@@ -17,15 +18,16 @@ export function readPlayers(list) {
       throw new Error('第 '+row+' 张卡的 ID 缺失、重复或格式有误。');
     }
     const positions = player.otherPositions ?? [];
-    const required = [player.name, player.country, player.countryCode, player.description];
+    const required = [player.name, player.country, player.description];
     if (!required.every(field=>typeof field === 'string' && field.trim()) ||
         typeof player.fictional !== 'boolean' || typeof player.enabled !== 'boolean' ||
+        (player.countryCode!=null && !/^[A-Z]{3}$/.test(player.countryCode)) ||
         !Object.hasOwn(POSITIONS,player.mainPosition) || !Array.isArray(positions) ||
         !positions.every(position=>Object.hasOwn(POSITIONS,position)) ||
-        (player.age!==undefined && (!Number.isInteger(player.age) || player.age<1)) ||
-        (player.preferredFoot!==undefined && !['left','right','both'].includes(player.preferredFoot)) ||
-        (player.careerStatus!==undefined && !['active','retired'].includes(player.careerStatus)) ||
-        (player.league!==undefined && (typeof player.league!=='string' || !player.league.trim())) ||
+        (player.birthDate!=null && !validBirthDate(player.birthDate)) ||
+        (player.preferredFoot!=null && !['left','right','both'].includes(player.preferredFoot)) ||
+        (player.careerStatus!=null && !['active','retired'].includes(player.careerStatus)) ||
+        (player.league!=null && (typeof player.league!=='string' || !player.league.trim())) ||
         !TIERS.includes(player.rarity) || !portraitPath.test(player.portrait ?? '') ||
         !Array.isArray(player.scores) || player.scores.length !== ATTRIBUTES.length ||
         !player.scores.every(score=>Number.isInteger(score) && score>=0 && score<=GAME.maxAttribute)) {
@@ -33,10 +35,18 @@ export function readPlayers(list) {
     }
     const card = {
       ...player, number:row, otherPositions:positions, playerId:player.playerId ?? player.id,
+      countryCode:player.countryCode??null,birthDate:player.birthDate??null,preferredFoot:player.preferredFoot??null,league:player.league??null,careerStatus:player.careerStatus??null,
       portraitPosition:/^\d{1,3}% \d{1,3}%$/.test(player.portraitPosition ?? '') ? player.portraitPosition : '50% 30%',
       rating:Number.isInteger(player.rating) && player.rating>=0 && player.rating<=100
         ? player.rating : Math.round(player.scores.reduce((total,score)=>total+score,0)/ATTRIBUTES.length)
     };
+    const defaultFields=Object.fromEntries(FIELD_ATTRIBUTES.map(([field],index)=>[field,player.scores[index]]));
+    const suppliedFields=Object.fromEntries(ATTRIBUTE_FIELDS.filter(([field])=>Object.hasOwn(player.attributes??{},field)).map(([field])=>{
+      const score=player.attributes[field];
+      if (score!==null && (!Number.isInteger(score) || score<0 || score>GAME.maxAttribute)) throw new Error('卡牌 '+player.id+' 的属性 '+field+' 有误。');
+      return [field,score];
+    }));
+    card.attributes={...defaultFields,...suppliedFields};
     players.set(card.id,card);
   }
   const available = new Set([...players.values()].filter(card=>card.enabled).map(card=>card.rarity));
@@ -48,7 +58,7 @@ export function readPlayers(list) {
 export function cardArt(player, locked = false, { eager = false } = {}) {
   if (locked) return `<span class="card-art empty"><span class="art-top"><small>NO. ${pad(player.number)}</small></span><span class="lock-icon">${icons.lock}</span><span class="art-bottom"><span>LOCKED</span></span></span>`;
   const name = escapeHTML(player.name);
-  const identity = player.fictional ? '<small class="fiction-label">虚构球员</small>' : '<small>'+escapeHTML(player.countryCode)+'</small>';
+  const identity = player.fictional ? '<small class="fiction-label">虚构球员</small>' : '<small>'+escapeHTML(player.countryCode??'未知')+'</small>';
   return `<span class="card-art${player.fictional?' illustrated':''}" data-rarity="${player.rarity}" style="--photo-pos:${player.portraitPosition}">
     <img src="${escapeHTML(player.portrait)}" alt="${name}的球员画像" loading="${eager?'eager':'lazy'}">
     <span class="art-top"><span class="tier">${player.rarity}</span>${identity}</span>
